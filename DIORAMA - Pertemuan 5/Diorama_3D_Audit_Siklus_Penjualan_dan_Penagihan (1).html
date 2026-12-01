@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>Diorama 3D Audit Siklus Penjualan & Penagihan — PT Nusantara Distribusi Medika (2023)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne style tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+
+      /* 2. Shared semantic, focus, type scale, spacing & motion tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --positive-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --scrim: color-mix(in srgb, var(--background) 82%, transparent);
+      --canvas-overlay: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+      --paper-bg: #f5efe2;
+      --paper-ink: #161f30;
+      --paper-muted: #515e75;
+      --paper-line: #d4cab4;
+      --focus: var(--primary);
+
+      /* Dashboard type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+    }
+
+    .hero-title-wrap {
+      max-width: 68ch;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-xs) 0 var(--space-sm);
+    }
+
+    .hero-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(145px, 1fr));
+      gap: var(--space-sm);
+      width: 100%;
+    }
+
+    /* Nocturne Panels & Cards */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    .kpi-value.accent-brass { color: var(--primary); }
+    .kpi-value.accent-error { color: var(--error); }
+    .kpi-value.accent-positive { color: var(--positive); }
+
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Main Diorama + Inspector Workspace */
+    .diorama-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .diorama-stage {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 580px;
+      height: clamp(580px, 70vh, 760px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #diorama-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #diorama-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Projected 3D Hotspots Layer */
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      background: var(--canvas-overlay);
+      backdrop-filter: blur(6px);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 30px;
+    }
+
+    .hotspot-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      transform: translate(-50%, -108%);
+      z-index: 10;
+    }
+
+    .hotspot-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      z-index: 12;
+    }
+
+    .hotspot-btn.is-dimmed {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .hotspot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+      background: var(--tertiary);
+    }
+    .hotspot-dot.valid { background: var(--positive); }
+    .hotspot-dot.anomali { background: var(--data-4); }
+    .hotspot-dot.fraud { background: var(--error); }
+    .hotspot-dot.risiko { background: var(--primary); }
+    .hotspot-dot.opini { background: var(--tertiary); }
+    .hotspot-btn.is-selected .hotspot-dot { background: var(--on-primary); }
+
+    /* Overlay HUD Controls inside 3D Stage */
+    .stage-hud-top {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      pointer-events: auto;
+      background: var(--canvas-overlay);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs);
+    }
+
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-hint {
+      pointer-events: auto;
+      background: var(--canvas-overlay);
+      backdrop-filter: blur(8px);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-zone.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-filter.is-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.2;
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+    }
+
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+
+    .badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 38%, transparent);
+    }
+
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 40%, transparent);
+    }
+
+    /* Right Inspector Rail */
+    .inspector-rail {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 580px;
+      height: clamp(580px, 70vh, 760px);
+    }
+
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: var(--hairline);
+      background: var(--surface-container-low);
+    }
+
+    .rail-tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xs);
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .rail-tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+
+    .rail-tab-btn.is-active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .rail-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .rail-pane {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .rail-pane.is-active {
+      display: flex;
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .divider-rule {
+      border: none;
+      border-top: var(--hairline);
+      margin: var(--space-xs) 0;
+    }
+
+    /* Form controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+    }
+
+    .select-field {
+      padding-right: var(--space-xl);
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .num-neg { color: var(--error); }
+    .num-pos { color: var(--positive); }
+    .num-brass { color: var(--primary); }
+
+    /* Bar Chart Comparison */
+    .compare-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+    .compare-row:last-child { border-bottom: none; }
+
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .bar-pre { background: var(--data-2); }
+    .bar-post { background: var(--data-1); }
+    .bar-loss { background: var(--error); }
+
+    /* Directory Grid */
+    .directory-controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.3fr) minmax(180px, 0.8fr) minmax(180px, 0.8fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .evidence-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .evidence-card:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .evidence-card.is-selected {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+
+    .evidence-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+
+    .evidence-card-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .evidence-card-desc {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Two-column analytical lower grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Partner Gate Cards */
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .gate-card {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .gate-card:hover {
+      background: var(--surface-container-high);
+    }
+
+    .gate-card.is-active-wtp {
+      border-color: var(--positive);
+      background: var(--positive-tint);
+    }
+
+    .gate-card.is-active-adverse {
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+
+    /* Document Facsimile Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--scrim);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+      z-index: 60;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(820px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .facsimile-sheet {
+      background: var(--paper-bg);
+      color: var(--paper-ink);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      border: 1px solid var(--paper-line);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .facsimile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: 2px solid var(--paper-ink);
+      padding-bottom: var(--space-sm);
+    }
+
+    .facsimile-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--paper-ink);
+    }
+
+    .facsimile-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--paper-muted);
+    }
+
+    .facsimile-stamp {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border: 2px solid var(--error);
+      color: var(--error);
+      border-radius: var(--rounded);
+      transform: rotate(-3deg);
+    }
+
+    .facsimile-stamp.is-valid {
+      border-color: var(--positive);
+      color: var(--paper-ink);
+      background: var(--positive-tint);
+    }
+
+    .facsimile-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      border-bottom: 1px dashed var(--paper-line);
+      padding-bottom: var(--space-md);
+    }
+
+    .facsimile-kv-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    .facsimile-kv-val {
+      font-family: var(--font-body);
+      font-weight: 600;
+      color: var(--paper-ink);
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .diorama-workspace {
+        grid-template-columns: 1fr;
+      }
+      .diorama-stage {
+        height: 540px;
+      }
+      .inspector-rail {
+        height: auto;
+        min-height: 420px;
+      }
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .diorama-stage {
+        min-height: 440px;
+        height: 460px;
+      }
+      .hero-kpi-strip,
+      .directory-controls,
+      .gate-grid,
+      .facsimile-rows {
+        grid-template-columns: 1fr;
+      }
+      .stage-hud-top {
+        top: var(--space-xs);
+        left: var(--space-xs);
+        right: var(--space-xs);
+      }
+      .hud-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header -->
+    <header class="hero-header">
+      <div class="hero-title-wrap">
+        <h1 class="title">Diorama Audit 3D: Siklus <em>Penjualan &amp; Penagihan</em></h1>
+        <p class="deck-brass">PT NUSANTARA DISTRIBUSI MEDIKA · TAHUN BUKU 2023 · WP REF: S-100</p>
+        <p class="hero-lede">
+          Eksplorasi ruang bukti empat zona: dari meja dokumen sumber dan jejak transaksi (<em>vouching</em> vs. <em>tracing</em>),
+          sudut investigasi <em>fraud</em> dan konfirmasi eksternal, papan analisis materialitas SA 320 &amp; AJP, hingga gerbang opini partner SA 700 / SA 705.
+        </p>
+      </div>
+
+      <div class="hero-kpi-strip">
+        <div class="kpi-tile">
+          <span class="coord-label">Materialitas (PM · SA 320)</span>
+          <span class="kpi-value accent-brass">Rp 120 Juta</span>
+          <span class="kpi-note">TE Rp 72 Jt · SUM Rp 3,6 Jt</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Total 5 AJP (01–05)</span>
+          <span class="kpi-value accent-error">Rp 5,238 M</span>
+          <span class="kpi-note">Tepat Rp 5.238.160.000</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Pergeseran EBT</span>
+          <span class="kpi-value accent-error">-Rp 2,586 M</span>
+          <span class="kpi-note">Laba Rp 2,4 M → Rugi Rp 186 Jt</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Progres Inspeksi</span>
+          <span class="kpi-value accent-positive" id="kpi-inspected">0 / 16</span>
+          <span class="kpi-note" id="kpi-opinion-status">Gerbang Opini: Belum Dipilih</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Interactive 3D Diorama + Inspector Rail -->
+    <main class="diorama-workspace">
+
+      <!-- 3D WebGL Diorama Viewport -->
+      <section class="diorama-stage" aria-label="Viewport Diorama 3D Audit">
+        <div class="stage-hud-top">
+          <div class="hud-group" role="group" aria-label="Navigasi Kamera Zona">
+            <button type="button" class="btn btn-zone is-active" data-zone="all" onclick="focusZone('all')">Semua Zona</button>
+            <button type="button" class="btn btn-zone" data-zone="1" onclick="focusZone(1)">Z1 · Dokumen</button>
+            <button type="button" class="btn btn-zone" data-zone="2" onclick="focusZone(2)">Z2 · Fraud</button>
+            <button type="button" class="btn btn-zone" data-zone="3" onclick="focusZone(3)">Z3 · WP S-100</button>
+            <button type="button" class="btn btn-zone" data-zone="4" onclick="focusZone(4)">Z4 · Opini</button>
+          </div>
+
+          <div class="hud-group" role="group" aria-label="Kontrol Mode Diorama">
+            <button type="button" class="btn btn-filter is-active" id="btn-mode-flow" onclick="toggleAuditFlow()">Alur: Vouching</button>
+            <button type="button" class="btn" id="btn-toggle-audit" onclick="toggleAuditComparison3D()">3D: Sesudah Audit</button>
+            <button type="button" class="btn" id="btn-autorotate" onclick="toggleAutoRotate()">Putar: Off</button>
+            <button type="button" class="btn" onclick="resetCamera()">Reset Kamera</button>
+          </div>
+        </div>
+
+        <canvas id="diorama-canvas"></canvas>
+        <div class="hotspot-layer" id="hotspot-layer"></div>
+
+        <div class="stage-hud-bottom">
+          <div class="hud-hint">
+            Seret: Orbit 360° · Klik Kanan / Shift+Seret: Geser · Gulir: Zoom · Klik Kartu 3D: Inspeksi Dokumen
+          </div>
+          <div class="hud-group" role="group" aria-label="Filter Sorotan 3D">
+            <button type="button" class="btn btn-filter is-active" data-cat="all" onclick="setCategoryFilter('all')">Semua</button>
+            <button type="button" class="btn btn-filter" data-cat="anomali" onclick="setCategoryFilter('anomali')">Anomali &amp; Fraud</button>
+            <button type="button" class="btn btn-filter" data-cat="valid" onclick="setCategoryFilter('valid')">Valid</button>
+            <button type="button" class="btn btn-filter" data-cat="keputusan" onclick="setCategoryFilter('keputusan')">Risiko &amp; Opini</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Analytical Inspector Rail -->
+      <aside class="inspector-rail" aria-label="Panel Inspeksi dan Komparasi Audit">
+        <div class="rail-tabs" role="tablist">
+          <button type="button" class="rail-tab-btn is-active" data-tab="inspect" onclick="switchRailTab('inspect')">Inspeksi Bukti</button>
+          <button type="button" class="rail-tab-btn" data-tab="compare" onclick="switchRailTab('compare')">Sebelum vs Sesudah</button>
+          <button type="button" class="rail-tab-btn" data-tab="risk" onclick="switchRailTab('risk')">ARM &amp; Opini</button>
+        </div>
+
+        <div class="rail-body">
+          <!-- Tab 1: Evidence Inspector -->
+          <div class="rail-pane is-active" id="rail-pane-inspect">
+            <div id="inspector-content"></div>
+          </div>
+
+          <!-- Tab 2: Pre vs Post Audit Comparison -->
+          <div class="rail-pane" id="rail-pane-compare">
+            <div>
+              <span class="coord-label">Lead Schedule WP Ref: S-100</span>
+              <h2 class="sub-heading">Komparasi Sebelum vs. Sesudah Audit</h2>
+            </div>
+
+            <div class="observation-well">
+              <div class="compare-row">
+                <div class="compare-head">
+                  <span class="mono-label">Penjualan Bersih</span>
+                  <span class="num num-neg">-Rp 2,586 M (-13,98%)</span>
+                </div>
+                <div class="compare-head">
+                  <span class="kpi-note">Sebelum: Rp 18,500 M</span>
+                  <span class="kpi-note num-brass">Sesudah: Rp 15,914 M</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-pre" style="width: 100%;"></div>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-post" style="width: 86.02%;"></div>
+                </div>
+              </div>
+
+              <div class="compare-row">
+                <div class="compare-head">
+                  <span class="mono-label">Piutang Usaha</span>
+                  <span class="num num-neg">-Rp 2,651 M (-49,55%)</span>
+                </div>
+                <div class="compare-head">
+                  <span class="kpi-note">Sebelum: Rp 5,350 M</span>
+                  <span class="kpi-note num-brass">Sesudah: Rp 2,699 M</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-pre" style="width: 100%;"></div>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-post" style="width: 50.45%;"></div>
+                </div>
+              </div>
+
+              <div class="compare-row">
+                <div class="compare-head">
+                  <span class="mono-label">EBT (Laba / Rugi Sblm Pajak)</span>
+                  <span class="num num-neg">-Rp 2,586 M (Berbalik Rugi)</span>
+                </div>
+                <div class="compare-head">
+                  <span class="kpi-note num-pos">Sebelum: Laba Rp 2,400 M</span>
+                  <span class="kpi-note num-neg">Sesudah: Rugi (Rp 186 Jt)</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-pre" style="width: 100%;"></div>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill bar-loss" style="width: 7.75%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="observation-well">
+              <span class="coord-label">Rasio Materialitas SA 320</span>
+              <p class="hero-lede" style="margin-top: var(--space-xs);">
+                Selisih neto Penjualan &amp; EBT sebesar <strong>Rp 2.586.000.000</strong> mencapai <strong>21,55×</strong> dari Planning Materiality (Rp 120 Juta),
+                sedangkan nilai bruto 5 AJP mencapai <strong>Rp 5.238.160.000</strong> (43,65× PM).
+              </p>
+              <button type="button" class="btn btn-primary" style="margin-top: var(--space-sm); width: 100%;" onclick="focusZone(3)">
+                Arahkan Kamera ke Papan WP S-100
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Audit Risk Model & Opinion Decision -->
+          <div class="rail-pane" id="rail-pane-risk">
+            <div>
+              <span class="coord-label">Zona 4 · Audit Risk Model</span>
+              <h2 class="sub-heading">Kalkulator PDR = AAR / (IR × CR)</h2>
+            </div>
+
+            <div class="observation-well">
+              <div class="control-group">
+                <label class="control-label" for="slider-aar">Acceptable Audit Risk (AAR): <span id="val-aar" class="num-brass">2%</span></label>
+                <input type="range" id="slider-aar" class="range-slider" min="1" max="10" step="1" value="2" oninput="recalcARM()">
+              </div>
+
+              <div class="control-group" style="margin-top: var(--space-sm);">
+                <label class="control-label" for="slider-ir">Inherent Risk (IR): <span id="val-ir" class="num-neg">90%</span></label>
+                <input type="range" id="slider-ir" class="range-slider" min="30" max="100" step="5" value="90" oninput="recalcARM()">
+              </div>
+
+              <div class="control-group" style="margin-top: var(--space-sm);">
+                <label class="control-label" for="slider-cr">Control Risk (CR): <span id="val-cr" class="num-neg">95%</span></label>
+                <input type="range" id="slider-cr" class="range-slider" min="25" max="100" step="5" value="95" oninput="recalcARM()">
+              </div>
+
+              <hr class="divider-rule" style="margin: var(--space-md) 0;">
+
+              <div class="compare-head">
+                <span class="mono-label">Planned Detection Risk (PDR)</span>
+                <span class="kpi-value accent-brass" id="pdr-output">2,34%</span>
+              </div>
+              <p class="kpi-note" id="pdr-verdict" style="margin-top: var(--space-xs);">
+                PDR sangat rendah (&lt; 5%): Wajib perluasan Test of Detailed Balances (TDB) — konfirmasi positif diperluas, uji pisah batas 100%, dan rekonsiliasi kas.
+              </p>
+            </div>
+
+            <div>
+              <span class="coord-label">Simulasi Keputusan Partner</span>
+              <div class="gate-grid" style="margin-top: var(--space-xs);">
+                <button type="button" class="gate-card" id="rail-gate-wtp" onclick="selectPartnerOpinion('wtp')">
+                  <span class="badge badge-positive">SA 700 / SA 706</span>
+                  <strong class="evidence-card-title">WTP + Penekanan Suatu Hal</strong>
+                  <span class="kpi-note">Manajemen membukukan 100% AJP 01–05 (Rp 5,238 M).</span>
+                </button>
+                <button type="button" class="gate-card" id="rail-gate-adverse" onclick="selectPartnerOpinion('adverse')">
+                  <span class="badge badge-error">SA 705</span>
+                  <strong class="evidence-card-title">Opini Tidak Wajar (Adverse)</strong>
+                  <span class="kpi-note">Manajemen menolak AJP; salah saji material &amp; pervasif.</span>
+                </button>
+              </div>
+              <div class="observation-well" id="opinion-rationale-box" style="margin-top: var(--space-sm);"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Evidence Directory & Cross-Filter -->
+    <section class="panel" aria-label="Direktori Bukti Audit 4 Zona">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div>
+          <span class="coord-label">Indeks Temuan &amp; Kertas Kerja</span>
+          <h2 class="section-heading">Direktori 16 Objek Audit (Klik untuk Terbang &amp; Inspeksi)</h2>
+        </div>
+        <span class="badge badge-brass" id="dir-count-badge">Menampilkan 16 dari 16 item</span>
+      </div>
+
+      <div class="directory-controls" style="margin-bottom: var(--space-lg);">
+        <div class="control-group">
+          <label class="control-label" for="search-evidence">Cari Nomor Dokumen / Entitas / Kata Kunci</label>
+          <input type="text" id="search-evidence" class="input-field" placeholder="Contoh: SI-9205, Alkes, Lapping, S-100, SA 705…" oninput="filterDirectory()">
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="filter-zone-select">Filter Zona Diorama</label>
+          <select id="filter-zone-select" class="select-field" onchange="filterDirectory()">
+            <option value="all">Semua Zona (1–4)</option>
+            <option value="1">Zona 1 · Dokumen Sumber</option>
+            <option value="2">Zona 2 · Fraud &amp; Eksternal</option>
+            <option value="3">Zona 3 · WP S-100 &amp; SA 320</option>
+            <option value="4">Zona 4 · Keputusan Partner</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="filter-status-select">Filter Kategori Temuan</label>
+          <select id="filter-status-select" class="select-field" onchange="filterDirectory()">
+            <option value="all">Semua Kategori</option>
+            <option value="valid">Valid / Three-Way Match</option>
+            <option value="anomali">Sampel Anomali &amp; Cut-Off</option>
+            <option value="fraud">Indikasi Fraud &amp; Eksternal</option>
+            <option value="risiko">Materialitas &amp; AJP</option>
+            <option value="opini">Risiko &amp; Gerbang Opini</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-grid" id="evidence-directory-grid"></div>
+    </section>
+
+    <!-- Lower Section: 5 AJP Table + Lead Schedule S-100 & SA 320 -->
+    <section class="lower-grid" aria-label="Rincian Jurnal Penyesuaian dan Lead Schedule S-100">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="coord-label">Kertas Kerja Zona 3 · Ikhtisar AJP</span>
+            <h2 class="section-heading">5 Jurnal Penyesuaian Audit (AJP 01 s.d. AJP 05)</h2>
+          </div>
+          <span class="badge badge-error">Total Nilai: Rp 5.238.160.000</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Uraian &amp; Referensi Bukti</th>
+                <th>Akun Terdampak (Dr / Cr)</th>
+                <th class="num">Nilai Jurnal (Rp)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-error">AJP 01</span></td>
+                <td>
+                  <strong>Eliminasi Faktur Fiktif SI-9205</strong><br>
+                  <span class="kpi-note">PT Alkes Gemilang Mandiri · Konfirmasi No. 104 disangkal</span>
+                </td>
+                <td>
+                  Dr. Penjualan (250,00 Jt) &amp; PPN Keluaran (27,50 Jt)<br>
+                  Cr. Piutang Usaha (277,50 Jt)
+                </td>
+                <td class="num num-neg">277.500.000</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-coral">AJP 02</span></td>
+                <td>
+                  <strong>Koreksi 4 Anomali &amp; Cut-Off Penjualan</strong><br>
+                  <span class="kpi-note">SI-9122, SI-9140, SI-9175, SI-9198 (PSAK 72)</span>
+                </td>
+                <td>
+                  Dr. Penjualan (2.456,00 Jt) &amp; PPN Keluaran (270,16 Jt)<br>
+                  Cr. Piutang Usaha (2.726,16 Jt)
+                </td>
+                <td class="num num-neg">2.726.160.000</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-brass">AJP 03</span></td>
+                <td>
+                  <strong>Pengakuan Penjualan Unbilled BOL-5455</strong><br>
+                  <span class="kpi-note">RSUD Sejahtera · Barang terkirim 28 Des 2023 (Tracing)</span>
+                </td>
+                <td>
+                  Dr. Piutang Usaha (133,20 Jt)<br>
+                  Cr. Penjualan (120,00 Jt) &amp; PPN Keluaran (13,20 Jt)
+                </td>
+                <td class="num num-pos">133.200.000</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-error">AJP 04</span></td>
+                <td>
+                  <strong>Koreksi Indikasi Lapping &amp; DIT Fiktif</strong><br>
+                  <span class="kpi-note">CR-1288 &amp; CR-1289 vs Bank Mandiri · Klinik Permata Bunda</span>
+                </td>
+                <td>
+                  Dr. Piutang Usaha / Tagihan Pelanggan (85,00 Jt)<br>
+                  Cr. Deposit in Transit (DIT) Bank Mandiri (85,00 Jt)
+                </td>
+                <td class="num num-brass">85.000.000</td>
+              </tr>
+              <tr>
+                <td><span class="badge">AJP 05</span></td>
+                <td>
+                  <strong>Pembalikan WO-2023-088, HPP Cut-Off &amp; CKP PSAK 71</strong><br>
+                  <span class="kpi-note">Apotek Sehat Ceria Rp 45 Jt + Pembalikan HPP &amp; CKP</span>
+                </td>
+                <td>
+                  Dr. Piutang &amp; Persediaan (1.881,84 Jt) + Reklasifikasi (134,46 Jt)<br>
+                  Cr. HPP, Beban WO &amp; CKP (2.016,30 Jt)
+                </td>
+                <td class="num num-brass">2.016.300.000</td>
+              </tr>
+              <tr>
+                <td colspan="3"><strong>Total Nilai Keseluruhan 5 Jurnal Penyesuaian (AJP 01 – AJP 05)</strong></td>
+                <td class="num num-neg"><strong>5.238.160.000</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="margin-bottom: var(--space-md);">
+          <span class="coord-label">Rekonsiliasi Akhir · WP Ref: S-100</span>
+          <h2 class="section-heading">Pergeseran Lead Schedule &amp; Ambang SA 320</h2>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: var(--space-md);">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos Laporan Keuangan</th>
+                <th class="num">Sebelum Audit</th>
+                <th class="num">Koreksi Neto</th>
+                <th class="num">Sesudah Audit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Penjualan</strong></td>
+                <td class="num">18.500.000.000</td>
+                <td class="num num-neg">(2.586.000.000)</td>
+                <td class="num num-brass"><strong>15.914.000.000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Piutang Usaha</strong></td>
+                <td class="num">5.350.000.000</td>
+                <td class="num num-neg">(2.651.000.000)</td>
+                <td class="num num-brass"><strong>2.699.000.000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>EBT (Laba / Rugi)</strong></td>
+                <td class="num num-pos">2.400.000.000</td>
+                <td class="num num-neg">(2.586.000.000)</td>
+                <td class="num num-neg"><strong>(186.000.000)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="observation-well">
+          <span class="coord-label">Ringkasan Materialitas SA 320</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm);">
+            <div>
+              <span class="mono-label">PM (5% EBT Awal)</span>
+              <div class="kpi-value accent-brass" style="font-size: var(--subhead-size);">Rp 120 Jt</div>
+            </div>
+            <div>
+              <span class="mono-label">TE (60% × PM)</span>
+              <div class="kpi-value" style="font-size: var(--subhead-size);">Rp 72 Jt</div>
+            </div>
+            <div>
+              <span class="mono-label">SUM (3% × PM)</span>
+              <div class="kpi-value" style="font-size: var(--subhead-size);">Rp 3,6 Jt</div>
+            </div>
+          </div>
+          <p class="kpi-note" style="margin-top: var(--space-sm); margin-bottom: 0;">
+            Karena salah saji neto EBT (-Rp 2,586 M) dan Piutang (-Rp 2,651 M) melebihi PM Rp 120 Jt secara signifikan serta membalik laba menjadi rugi, dampaknya dikategorikan <strong>Material &amp; Pervasif</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Sumber Kertas Kerja: Simulasi Audit Forensik PT Nusantara Distribusi Medika (TB 2023) · WP Ref: S-100 · Standar Audit (SA 320, SA 500, SA 505, SA 700/706, SA 705) &amp; PSAK 71/72.</span>
+      <span>Engine 3D: Three.js WebGL · Tanpa Aset Eksternal</span>
+    </footer>
+  </div>
+
+  <!-- Document Facsimile Inspection Modal -->
+  <div class="modal-backdrop" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="modal-doc-title" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="coord-label" id="modal-doc-zone">Zona Audit</span>
+          <h2 class="section-heading" id="modal-doc-title">Kartu Inspeksi Dokumen</h2>
+        </div>
+        <button type="button" class="btn" onclick="closeDocModal()" aria-label="Tutup Kartu Dokumen">Tutup ✕</button>
+      </div>
+
+      <div class="facsimile-sheet" id="modal-facsimile-body"></div>
+
+      <div class="observation-well" id="modal-audit-notes"></div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. DATA MODEL: 16 INTERACTIVE AUDIT ARTIFACTS ACROSS 4 ZONES
+       ========================================================================= */
+    const AUDIT_ITEMS = [
+      {
+        id: `z1-twm-prima`,
+        code: `SO-8801 / SI-9101`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `valid`,
+        filterGroup: `valid`,
+        title: `Three-Way Match Valid: RS Prima Sehat`,
+        entity: `RS Prima Sehat`,
+        amount: `Rp 310.000.000 (inkl. PPN)`,
+        procedure: `Vouching & Tracing Lengkap`,
+        assertion: `Occurrence, Completeness, Accuracy & Cut-off`,
+        statusLabel: `VALID · THREE-WAY MATCH`,
+        pos: [-6.1, 0.55, 2.3],
+        summary: `Kecocokan penuh antara Pesanan Penjualan (SO-8801), Surat Jalan bertanda tangan penerima (BOL-5401), Faktur Penjualan (SI-9101), e-Faktur DJP, dan Pelunasan Kas (CR-1290).`,
+        finding: `Tidak ditemukan penyimpangan. Baik prosedur Vouching (Buku Besar → Dokumen Sumber) maupun Tracing (BOL-5401 → SI-9101 → Buku Besar) membuktikan transaksi riil terjadi pada Desember 2023 dan tertagih penuh.`,
+        ajpRef: `Tidak Ada AJP`,
+        saRef: `SA 500 (Bukti Audit)`,
+        stampText: `VALID · MATCH`,
+        isValidStamp: true,
+        docFields: [
+          { k: `Dokumen Terkait`, v: `SO-8801 · BOL-5401 · SI-9101 · e-Faktur · CR-1290` },
+          { k: `Pelanggan`, v: `RS Prima Sehat` },
+          { k: `Nilai Transaksi`, v: `Rp 310.000.000 (DPP Rp 279,28 Jt + PPN)` },
+          { k: `Tanggal Pengiriman`, v: `14 Desember 2023 (Diterima Sah)` }
+        ]
+      },
+      {
+        id: `z1-si-9122`,
+        code: `SI-9122`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `anomali`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #1: Faktur SI-9122 (Bill-and-Hold)`,
+        entity: `Klinik Mitra Farma`,
+        amount: `Rp 420.000.000 (DPP) / Rp 466.200.000 (inkl. PPN)`,
+        procedure: `Vouching (SI-9122 → Gudang & Kontrak)`,
+        assertion: `Occurrence & Cut-off (PSAK 72)`,
+        statusLabel: `ANOMALI · BILL-AND-HOLD`,
+        pos: [-4.5, 0.5, 1.8],
+        summary: `Faktur diterbitkan 27 Des 2023 namun barang alat kesehatan masih menumpuk di gudang PT NDM tanpa surat permintaan bill-and-hold tertulis dari pelanggan.`,
+        finding: `Melanggar kriteria pengakuan pendapatan PSAK 72 par. B81 karena pengendalian barang belum berpindah ke Klinik Mitra Farma. Wajib dikoreksi dalam AJP 02.`,
+        ajpRef: `AJP 02 (Bagian dari Rp 2.726.160.000)`,
+        saRef: `PSAK 72 · SA 500`,
+        stampText: `ANOMALI · KOREKSI`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Faktur`, v: `SI-9122 (27 Des 2023)` },
+          { k: `Pelanggan`, v: `Klinik Mitra Farma` },
+          { k: `Nilai DPP / Bruto`, v: `Rp 420.000.000 / Rp 466.200.000` },
+          { k: `Status Fisik Barang`, v: `Masih di Gudang PT NDM (Belum Dikirim)` }
+        ]
+      },
+      {
+        id: `z1-si-9140`,
+        code: `SI-9140`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `anomali`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #2: Faktur SI-9140 (Konsinyasi)`,
+        entity: `RS Harapan Bunda`,
+        amount: `Rp 680.000.000 (DPP) / Rp 754.800.000 (inkl. PPN)`,
+        procedure: `Vouching (Faktur → Perjanjian Konsinyasi)`,
+        assertion: `Occurrence & Rights (PSAK 72)`,
+        statusLabel: `ANOMALI · KONSINYASI`,
+        pos: [-3.8, 0.5, 2.3],
+        summary: `Pengiriman barang konsinyasi alat habis pakai ke RS Harapan Bunda dicatat sebagai penjualan putus pada 28 Des 2023.`,
+        finding: `Sesuai kontrak konsinyasi, hak kepemilikan dan risiko tetap di PT NDM hingga unit digunakan RS. Hingga 31 Des 2023 belum ada laporan pemakaian konsinyasi. Dikoreksi di AJP 02.`,
+        ajpRef: `AJP 02 (Bagian dari Rp 2.726.160.000)`,
+        saRef: `PSAK 72 Par. B77 · SA 500`,
+        stampText: `KONSINYASI · BATAL`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Faktur`, v: `SI-9140 (28 Des 2023)` },
+          { k: `Pelanggan`, v: `RS Harapan Bunda` },
+          { k: `Nilai DPP / Bruto`, v: `Rp 680.000.000 / Rp 754.800.000` },
+          { k: `Jenis Kontrak`, v: `Konsinyasi (Belum Terjual ke Pasien)` }
+        ]
+      },
+      {
+        id: `z1-bol-5455`,
+        code: `BOL-5455 (Unbilled)`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `anomali`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #3: Unbilled BOL-5455 (Temuan Tracing)`,
+        entity: `RSUD Sejahtera`,
+        amount: `Rp 120.000.000 (DPP) / Rp 133.200.000 (inkl. PPN)`,
+        procedure: `Tracing (BOL-5455 → Buku Penjualan)`,
+        assertion: `Completeness (Kelengkapan)`,
+        statusLabel: `ANOMALI · UNBILLED`,
+        pos: [-3.1, 0.5, 2.8],
+        summary: `Surat Jalan BOL-5455 telah dikirim dengan syarat FOB Shipping Point dan diterima RSUD Sejahtera pada 28 Des 2023, namun faktur penjualan belum diterbitkan.`,
+        finding: `Prosedur Tracing menemukan penghilangan pencatatan penjualan (understatement). Penjualan dan piutang diakui melalui AJP 03 senilai Rp 133.200.000.`,
+        ajpRef: `AJP 03 (+Rp 133.200.000)`,
+        saRef: `SA 500 (Tracing Uji Kelengkapan)`,
+        stampText: `UNBILLED · AKUI`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Surat Jalan`, v: `BOL-5455 (28 Des 2023)` },
+          { k: `Pelanggan`, v: `RSUD Sejahtera` },
+          { k: `Nilai DPP / Bruto`, v: `Rp 120.000.000 / Rp 133.200.000` },
+          { k: `Status Penagihan`, v: `Belum Difakturkan per 31 Des 2023` }
+        ]
+      },
+      {
+        id: `z1-si-9175`,
+        code: `SI-9175`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `anomali`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #4: Faktur Cut-Off SI-9175`,
+        entity: `Apotek Sentosa Jaya`,
+        amount: `Rp 810.000.000 (DPP) / Rp 899.100.000 (inkl. PPN)`,
+        procedure: `Cut-off Test & Vouching Log Ekspedisi`,
+        assertion: `Cut-off (Pisah Batas)`,
+        statusLabel: `ANOMALI · CUT-OFF`,
+        pos: [-4.4, 0.5, 3.2],
+        summary: `Pengiriman dengan syarat FOB Destination berangkat 30 Des 2023 dan baru diterima di gudang Apotek Sentosa Jaya pada 4 Jan 2024, tetapi dicatat di buku 2023.`,
+        finding: `Pada syarat FOB Destination, risiko baru berpindah saat barang tiba di lokasi pembeli (2024). Pencatatan di tahun 2023 prematur dan dibalik melalui AJP 02.`,
+        ajpRef: `AJP 02 (Bagian dari Rp 2.726.160.000)`,
+        saRef: `PSAK 72 · SA 500 (Cut-off)`,
+        stampText: `SALAH CUT-OFF`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Faktur`, v: `SI-9175 (30 Des 2023)` },
+          { k: `Pelanggan`, v: `Apotek Sentosa Jaya` },
+          { k: `Nilai DPP / Bruto`, v: `Rp 810.000.000 / Rp 899.100.000` },
+          { k: `Syarat & Tiba`, v: `FOB Destination · Tiba 4 Jan 2024` }
+        ]
+      },
+      {
+        id: `z1-si-9198`,
+        code: `SI-9198`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `anomali`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #5: Faktur Backdated SI-9198`,
+        entity: `Klinik Medika Utama`,
+        amount: `Rp 546.000.000 (DPP) / Rp 606.060.000 (inkl. PPN)`,
+        procedure: `Vouching ke Buku Gerbang Satpam & Resi`,
+        assertion: `Cut-off & Occurrence`,
+        statusLabel: `ANOMALI · BACKDATED`,
+        pos: [-3.7, 0.5, 3.6],
+        summary: `Faktur diberi tanggal mundur 31 Des 2023, padahal log keluar gerbang gudang menunjukkan truk ekspedisi baru berangkat 2 Jan 2024 pukul 09.15 WIB.`,
+        finding: `Manipulasi pisah batas untuk menggelembungkan pendapatan 2023 (window dressing). Penjualan dan piutang dibalik dalam AJP 02.`,
+        ajpRef: `AJP 02 (Bagian dari Rp 2.726.160.000)`,
+        saRef: `SA 240 · SA 500`,
+        stampText: `BACKDATED · 2024`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Faktur`, v: `SI-9198 (Tertanggal 31 Des 2023)` },
+          { k: `Pelanggan`, v: `Klinik Medika Utama` },
+          { k: `Nilai DPP / Bruto`, v: `Rp 546.000.000 / Rp 606.060.000` },
+          { k: `Log Gerbang Gudang`, v: `Keluar 2 Jan 2024 (09.15 WIB)` }
+        ]
+      },
+      {
+        id: `z1-si-9205`,
+        code: `SI-9205`,
+        zone: 1,
+        zoneName: `Zona 1 · Dokumen Sumber`,
+        category: `fraud`,
+        filterGroup: `anomali`,
+        title: `Sampel Anomali #6: Faktur Fiktif SI-9205`,
+        entity: `PT Alkes Gemilang Mandiri`,
+        amount: `Rp 250.000.000 (DPP) / Rp 277.500.000 (inkl. PPN)`,
+        procedure: `Vouching Gagal + Konfirmasi Eksternal (Zona 2)`,
+        assertion: `Occurrence & Existence (SA 240)`,
+        statusLabel: `FRAUD · FAKTUR FIKTIF`,
+        pos: [-5.1, 0.5, 3.5],
+        summary: `Faktur senilai Rp 250 Jt (Rp 277,5 Jt inkl. PPN) dibukukan pada 30 Des 2023 tanpa Surat Jalan maupun SO sah; tersambung tali merah ke penyangkalan di Zona 2.`,
+        finding: `Dikonfirmasi sebagai faktur fiktif setelah PT Alkes Gemilang Mandiri menyangkal seluruh saldo tersebut melalui Konfirmasi Positif No. 104/AUD-CONF/XII/2023. Dieliminasi di AJP 01.`,
+        ajpRef: `AJP 01 (-Rp 277.500.000)`,
+        saRef: `SA 240 · SA 505`,
+        stampText: `FIKTIF · ELIMINASI`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Faktur`, v: `SI-9205 (30 Des 2023)` },
+          { k: `Pelanggan`, v: `PT Alkes Gemilang Mandiri` },
+          { k: `Nilai DPP / Inkl. PPN`, v: `Rp 250.000.000 / Rp 277.500.000` },
+          { k: `Bukti Pengiriman`, v: `NIHIL (Terhubung ke Konfirmasi #104)` }
+        ]
+      },
+      {
+        id: `z2-conf-104`,
+        code: `104/AUD-CONF/XII/2023`,
+        zone: 2,
+        zoneName: `Zona 2 · Fraud & Eksternal`,
+        category: `fraud`,
+        filterGroup: `anomali`,
+        title: `Konfirmasi Positif Disangkal: PT Alkes Gemilang Mandiri`,
+        entity: `PT Alkes Gemilang Mandiri`,
+        amount: `Rp 250.000.000 (DPP) / Rp 277.500.000 (inkl. PPN)`,
+        procedure: `Konfirmasi Eksternal Positif (SA 505)`,
+        assertion: `Existence & Rights`,
+        statusLabel: `DISANGKAL · BUKTI EKSTERNAL`,
+        pos: [-5.6, 1.35, -2.9],
+        summary: `Surat Konfirmasi Positif No. 104/AUD-CONF/XII/2023 kembali langsung kepada auditor dengan pernyataan resmi penyangkalan atas tagihan SI-9205 Rp 277,5 Jt.`,
+        finding: `Bukti eksternal pihak ketiga independen memiliki keandalan tertinggi (SA 500/505). Membuktikan adanya skema fictitious sales oleh oknum manajemen untuk menggelembungkan omzet akhir tahun.`,
+        ajpRef: `AJP 01 (-Rp 277.500.000)`,
+        saRef: `SA 505 (Konfirmasi Eksternal)`,
+        stampText: `DISANGKAL PENUH`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Surat`, v: `104/AUD-CONF/XII/2023` },
+          { k: `Responden`, v: `Direktur Keuangan PT Alkes Gemilang Mandiri` },
+          { k: `Faktur Disangkal`, v: `SI-9205 (Rp 250 Jt DPP / Rp 277,5 Jt inkl. PPN)` },
+          { k: `Keandalan Bukti`, v: `Tinggi — Diterima Langsung oleh KAP` }
+        ]
+      },
+      {
+        id: `z2-lapping`,
+        code: `CR-1288 & CR-1289 vs DIT`,
+        zone: 2,
+        zoneName: `Zona 2 · Fraud & Eksternal`,
+        category: `fraud`,
+        filterGroup: `anomali`,
+        title: `Indikasi Lapping: Prelisting Kas vs DIT Bank Mandiri`,
+        entity: `Klinik Permata Bunda`,
+        amount: `Rp 85.000.000`,
+        procedure: `Proof of Cash & Penelusuran Cutoff Bank`,
+        assertion: `Existence, Valuation & Completeness Kas/Piutang`,
+        statusLabel: `INDIKASI LAPPING`,
+        pos: [-4.1, 0.75, -2.5],
+        summary: `Prelisting penerimaan kas CR-1288 & CR-1289 (Rp 85 Jt) dari Klinik Permata Bunda tertanggal 29 Des 2023 dicatat sebagai Deposit in Transit (DIT) Bank Mandiri namun tak kunjung kliring pada rekening koran Januari 2024.`,
+        finding: `Pola pergeseran pengkreditan piutang antar-pelanggan (lapping) oleh pemegang fungsi penagihan dan pencatatan piutang yang tidak terpisah. Dikoreksi melalui AJP 04.`,
+        ajpRef: `AJP 04 (Rp 85.000.000)`,
+        saRef: `SA 240 · Pengujian Rekonsiliasi Bank`,
+        stampText: `INDIKASI LAPPING`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Bukti Kas`, v: `Prelisting CR-1288 & CR-1289` },
+          { k: `Bank & Akun`, v: `Rekening Koran Bank Mandiri (DIT)` },
+          { k: `Pelanggan Terkait`, v: `Klinik Permata Bunda` },
+          { k: `Selisih Tidak Kliring`, v: `Rp 85.000.000` }
+        ]
+      },
+      {
+        id: `z2-wo-088`,
+        code: `WO-2023-088`,
+        zone: 2,
+        zoneName: `Zona 2 · Fraud & Eksternal`,
+        category: `fraud`,
+        filterGroup: `anomali`,
+        title: `Penghapusan Piutang Tanpa Otorisasi: WO-2023-088`,
+        entity: `Apotek Sehat Ceria`,
+        amount: `Rp 45.000.000`,
+        procedure: `Uji Otorisasi Write-Off & Subsequent Collection`,
+        assertion: `Accuracy, Valuation & Authorization`,
+        statusLabel: `TANPA OTORISASI DIREKSI`,
+        pos: [-4.9, 0.75, -3.5],
+        summary: `Formulir penghapusan piutang macet WO-2023-088 atas Apotek Sehat Ceria sebesar Rp 45 Jt hanya ditandatangani oleh Staf Penagihan, kolom persetujuan Direksi kosong.`,
+        finding: `Penghapusan piutang tanpa otorisasi Direksi merupakan bendera merah klasik untuk menutupi penggelapan kas pelunasan pelanggan. Dibalik dalam AJP 05 dan ditindaklanjuti konfirmasi.`,
+        ajpRef: `AJP 05 (Pembalikan Rp 45.000.000)`,
+        saRef: `SA 315 · Pengendalian Otorisasi`,
+        stampText: `OTORISASI KOSONG`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Nomor Formulir`, v: `WO-2023-088` },
+          { k: `Debitur`, v: `Apotek Sehat Ceria` },
+          { k: `Nilai Penghapusan`, v: `Rp 45.000.000` },
+          { k: `Persetujuan Direksi`, v: `TIDAK ADA TANDA TANGAN` }
+        ]
+      },
+      {
+        id: `z3-sa320`,
+        code: `Kalkulasi SA 320`,
+        zone: 3,
+        zoneName: `Zona 3 · WP S-100 & SA 320`,
+        category: `risiko`,
+        filterGroup: `keputusan`,
+        title: `Kalkulasi Materialitas SA 320 (PM, TE, SUM)`,
+        entity: `PT Nusantara Distribusi Medika`,
+        amount: `PM Rp 120 Jt · TE Rp 72 Jt · SUM Rp 3,6 Jt`,
+        procedure: `Penentuan Materialitas Perencanaan & Pelaksanaan`,
+        assertion: `Evaluasi Salah Saji Agregat (SA 450)`,
+        statusLabel: `AMBANG TERLAMPAUI 21×`,
+        pos: [3.6, 1.0, -3.2],
+        summary: `Planning Materiality (PM) ditetapkan 5% dari EBT awal Rp 2,4 M = Rp 120 Juta; Tolerable Error (TE) 60% × PM = Rp 72 Juta; dan SUM 3% × PM = Rp 3,6 Juta.`,
+        finding: `Total salah saji neto sebesar Rp 2,586 M (Penjualan/EBT) dan nilai 5 AJP Rp 5,238 M jauh melampaui batas PM Rp 120 Jt sehingga berimplikasi langsung pada perumusan opini.`,
+        ajpRef: `Acuan Evaluasi AJP 01–05`,
+        saRef: `SA 320 · SA 450`,
+        stampText: `PM RP 120 JUTA`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Planning Materiality (PM)`, v: `Rp 120.000.000 (5% × EBT Awal Rp 2,4 M)` },
+          { k: `Tolerable Error (TE)`, v: `Rp 72.000.000 (60% × PM)` },
+          { k: `Clearly Trivial (SUM)`, v: `Rp 3.600.000 (3% × PM)` },
+          { k: `Rasio Salah Saji / PM`, v: `21,55× (Neto) s.d. 43,65× (Bruto AJP)` }
+        ]
+      },
+      {
+        id: `z3-ajp-stack`,
+        code: `AJP 01 s.d. AJP 05`,
+        zone: 3,
+        zoneName: `Zona 3 · WP S-100 & SA 320`,
+        category: `risiko`,
+        filterGroup: `keputusan`,
+        title: `5 Jurnal Penyesuaian Audit (Total Rp 5.238.160.000)`,
+        entity: `Siklus Penjualan & Piutang`,
+        amount: `Rp 5.238.160.000`,
+        procedure: `Usulan Penyesuaian Audit (Proposed AJEs)`,
+        assertion: `Penyajian Wajar Sesuai SAK / PSAK`,
+        statusLabel: `5 JURNAL PENYESUAIAN`,
+        pos: [4.8, 0.75, -2.2],
+        summary: `Paket 5 jurnal penyesuaian yang merangkum eliminasi SI-9205 (AJP 01), koreksi 4 anomali penjualan/cut-off (AJP 02), pengakuan BOL-5455 (AJP 03), koreksi lapping Rp 85 Jt (AJP 04), serta pembalikan WO-2023-088, HPP & CKP (AJP 05).`,
+        finding: `Jika manajemen menyetujui dan membukukan kelima AJP ini, laporan keuangan bebas dari salah saji material. Jika ditolak, laporan keuangan tersaji salah secara material dan pervasif.`,
+        ajpRef: `AJP 01 – AJP 05 (Rp 5.238.160.000)`,
+        saRef: `SA 450 · PSAK 71 & 72`,
+        stampText: `TOTAL RP 5,238 M`,
+        isValidStamp: false,
+        docFields: [
+          { k: `AJP 01 (Faktur Fiktif SI-9205)`, v: `Rp 277.500.000` },
+          { k: `AJP 02 (Anomali & Cut-Off 4 Faktur)`, v: `Rp 2.726.160.000` },
+          { k: `AJP 03 (Unbilled BOL-5455)`, v: `Rp 133.200.000` },
+          { k: `AJP 04 & 05 (Lapping, WO, HPP, CKP)`, v: `Rp 85.000.000 + Rp 2.016.300.000` }
+        ]
+      },
+      {
+        id: `z3-lead-s100`,
+        code: `WP Ref: S-100`,
+        zone: 3,
+        zoneName: `Zona 3 · WP S-100 & SA 320`,
+        category: `risiko`,
+        filterGroup: `keputusan`,
+        title: `Lead Schedule WP Ref: S-100 (Sebelum vs. Sesudah Audit)`,
+        entity: `PT Nusantara Distribusi Medika`,
+        amount: `Penjualan 18,5M→15,914M · Piutang 5,35M→2,699M`,
+        procedure: `Rekonsiliasi Lead Schedule & Analisis Dampak EBT`,
+        assertion: `Accuracy & Presentation`,
+        statusLabel: `LABA BERBALIK RUGI`,
+        pos: [5.9, 1.35, -3.1],
+        summary: `Kertas kerja utama S-100 merekam pergeseran krusial: Penjualan turun dari Rp 18,5 M menjadi Rp 15,914 M, Piutang turun dari Rp 5,35 M menjadi Rp 2,699 M, dan EBT berbalik dari Laba Rp 2,4 M menjadi Rugi Rp 186 Juta.`,
+        finding: `Pembalikan arah hasil usaha (profit-to-loss reversal) merupakan indikator kualitatif terkuat bahwa salah saji bersifat pervasif terhadap keputusan pengguna laporan keuangan.`,
+        ajpRef: `Rekonsiliasi Neto AJP 01–05`,
+        saRef: `SA 230 (Dokumentasi Audit) · SA 450`,
+        stampText: `EBT: RUGI RP 186 JT`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Penjualan (Pre → Post)`, v: `Rp 18,500 M → Rp 15,914 M (-Rp 2,586 M)` },
+          { k: `Piutang Usaha (Pre → Post)`, v: `Rp 5,350 M → Rp 2,699 M (-Rp 2,651 M)` },
+          { k: `EBT (Pre → Post)`, v: `Laba Rp 2,400 M → Rugi (Rp 186 Juta)` },
+          { k: `Dampak Kualitatif`, v: `Membalik Laba Menjadi Rugi` }
+        ]
+      },
+      {
+        id: `z4-arm-pdr`,
+        code: `ARM: PDR = AAR / (IR×CR)`,
+        zone: 4,
+        zoneName: `Zona 4 · Keputusan Partner`,
+        category: `opini`,
+        filterGroup: `keputusan`,
+        title: `Audit Risk Model & Perluasan TDB`,
+        entity: `Strategi Pengujian Partner`,
+        amount: `PDR = 2% / (90% × 95%) = 2,34%`,
+        procedure: `Penilaian Risiko & Perluasan Test of Detailed Balances`,
+        assertion: `Seluruh Asersi Siklus Penjualan & Penagihan`,
+        statusLabel: `PDR RENDAH · PERLUAS TDB`,
+        pos: [3.7, 1.05, 2.5],
+        summary: `Inherent Risk tinggi (tekanan target penjualan) dan Control Risk sangat tinggi (lapping, write-off tanpa otorisasi, faktur fiktif) menekan Planned Detection Risk hingga ~2,34%.`,
+        finding: `Auditor merespons dengan memperluas Test of Detailed Balances (TDB): memperbesar ukuran sampel konfirmasi positif, memeriksa 100% transaksi 7 hari sebelum/sesudah tutup buku, dan menguji pelunasan setelah tanggal neraca.`,
+        ajpRef: `Dasar Pengujian Temuan Zona 1–3`,
+        saRef: `SA 315 · SA 330`,
+        stampText: `PERLUAS TDB`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Acceptable Audit Risk (AAR)`, v: `2% (Ketat — Entitas Terdampak)` },
+          { k: `Inherent Risk (IR)`, v: `90% (Tinggi — Tekanan Omzet)` },
+          { k: `Control Risk (CR)`, v: `95% (Sangat Tinggi — Lemah Otorisasi)` },
+          { k: `Planned Detection Risk (PDR)`, v: `2,34% → Perluasan TDB Penuh` }
+        ]
+      },
+      {
+        id: `z4-gate-wtp`,
+        code: `SA 700 / SA 706`,
+        zone: 4,
+        zoneName: `Zona 4 · Keputusan Partner`,
+        category: `opini`,
+        filterGroup: `keputusan`,
+        title: `Gerbang Opini 1: WTP dengan Paragraf Penekanan Suatu Hal`,
+        entity: `Skenario Manajemen Kooperatif`,
+        amount: `Laporan Auditan Mencerminkan Rugi Rp 186 Jt`,
+        procedure: `Penerbitan Laporan Auditor Independen (SA 700 & 706)`,
+        assertion: `Kewajaran Penyajian Keseluruhan`,
+        statusLabel: `GERBANG 1 · WTP + EOM`,
+        pos: [5.0, 1.3, 1.8],
+        summary: `Opini Wajar Tanpa Pengecualian (WTP) disertai Paragraf Penekanan Suatu Hal (Emphasis of Matter) apabila manajemen membukukan seluruh 5 AJP (Rp 5,238 M) secara penuh.`,
+        finding: `Setelah seluruh AJP dibukukan, laporan keuangan menyajikan secara wajar Penjualan Rp 15,914 M, Piutang Rp 2,699 M, dan Rugi Rp 186 Jt. Auditor menambahkan paragraf SA 706 untuk menarik perhatian pengguna atas penyesuaian korektif dan pengungkapan kelemahan pengendalian internal di CALK.`,
+        ajpRef: `Syarat: Seluruh AJP 01–05 Dibukukan`,
+        saRef: `SA 700 · SA 706`,
+        stampText: `WTP + EOM (SA 706)`,
+        isValidStamp: true,
+        docFields: [
+          { k: `Standar Acuan`, v: `SA 700 (Perumusan Opini) & SA 706 (EoM)` },
+          { k: `Prasyarat Mutlak`, v: `Manajemen Membukukan 100% AJP 01–05` },
+          { k: `Posisi Laporan Auditan`, v: `Penjualan Rp 15,914 M · Rugi Rp 186 Jt` },
+          { k: `Catatan Tambahan`, v: `Management Letter terkait Pengendalian Internal` }
+        ]
+      },
+      {
+        id: `z4-gate-adverse`,
+        code: `SA 705`,
+        zone: 4,
+        zoneName: `Zona 4 · Keputusan Partner`,
+        category: `fraud`,
+        filterGroup: `keputusan`,
+        title: `Gerbang Opini 2: Opini Tidak Wajar (Adverse Opinion)`,
+        entity: `Skenario Manajemen Menolak AJP`,
+        amount: `Salah Saji Neto Rp 2,586 M (> 21× PM)`,
+        procedure: `Modifikasi Opini Auditor Independen (SA 705)`,
+        assertion: `Material & Pervasif`,
+        statusLabel: `GERBANG 2 · ADVERSE`,
+        pos: [5.6, 1.3, 3.2],
+        summary: `Opini Tidak Wajar (Adverse) wajib diterbitkan sesuai SA 705 apabila manajemen menolak membukukan AJP 01–05.`,
+        finding: `Penolakan koreksi menyebabkan salah saji sebesar Rp 2,586 M pada Penjualan & EBT serta Rp 2,651 M pada Piutang (jauh melampaui PM Rp 120 Jt). Sifatnya pervasif karena menyamarkan Rugi Rp 186 Jt menjadi Laba Rp 2,4 M sehingga menyesatkan keseluruhan laporan keuangan.`,
+        ajpRef: `Kondisi: Manajemen Menolak AJP 01–05`,
+        saRef: `SA 705 Par. 8 (Opini Tidak Wajar)`,
+        stampText: `OPINI TIDAK WAJAR`,
+        isValidStamp: false,
+        docFields: [
+          { k: `Standar Acuan`, v: `SA 705 (Modifikasi Terhadap Opini)` },
+          { k: `Prasyarat Pemicu`, v: `Manajemen Menolak Membukukan AJP 01–05` },
+          { k: `Kriteria Dampak`, v: `Material (>21× PM) & Pervasif (Profit → Loss)` },
+          { k: `Simpulan Partner`, v: `Laporan Keuangan Tidak Disajikan Secara Wajar` }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. GLOBAL STATE
+       ========================================================================= */
+    const APP_STATE = {
+      selectedId: `z1-twm-prima`,
+      activeZone: `all`,
+      categoryFilter: `all`,
+      flowMode: `vouching`, // 'vouching' | 'tracing'
+      showPostAudit3D: true,
+      autoRotate: false,
+      inspectedIds: [`z1-twm-prima`],
+      selectedOpinion: null, // 'wtp' | 'adverse' | null
+      aar: 2,
+      ir: 90,
+      cr: 95
+    };
+
+    const ZONE_CAMERAS = {
+      all: { pos: [0, 12.2, 16.5], target: [0, 0.6, 0.2] },
+      1:   { pos: [-5.8, 5.4, 7.6], target: [-4.5, 0.5, 2.7] },
+      2:   { pos: [-5.8, 5.2, 2.2], target: [-4.8, 0.85, -2.9] },
+      3:   { pos: [5.8, 5.4, 2.4], target: [4.8, 1.0, -2.8] },
+      4:   { pos: [5.8, 5.2, 7.8], target: [4.8, 0.9, 2.5] }
+    };
+
+    /* =========================================================================
+       3. STATE PERSISTENCE SHIM (notebookAppApi)
+       ========================================================================= */
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            selectedId: APP_STATE.selectedId,
+            activeZone: APP_STATE.activeZone,
+            inspectedIds: APP_STATE.inspectedIds,
+            selectedOpinion: APP_STATE.selectedOpinion,
+            aar: APP_STATE.aar,
+            ir: APP_STATE.ir,
+            cr: APP_STATE.cr
+          });
+        }
+      } catch (err) {
+        // Ignore persistence errors outside sandbox
+      }
+    }
+
+    async function loadAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.inspectedIds)) APP_STATE.inspectedIds = saved.inspectedIds;
+            if (typeof saved.selectedId === `string`) APP_STATE.selectedId = saved.selectedId;
+            if (saved.selectedOpinion === `wtp` || saved.selectedOpinion === `adverse`) {
+              APP_STATE.selectedOpinion = saved.selectedOpinion;
+            }
+            if (typeof saved.aar === `number`) APP_STATE.aar = saved.aar;
+            if (typeof saved.ir === `number`) APP_STATE.ir = saved.ir;
+            if (typeof saved.cr === `number`) APP_STATE.cr = saved.cr;
+          }
+        }
+      } catch (err) {
+        // Fallback silently
+      }
+    }
+
+    /* =========================================================================
+       4. THREE.JS 3D DIORAMA ENGINE
+       ========================================================================= */
+    let scene, camera, renderer;
+    let raycaster, pointer;
+    let interactiveMeshes = [];
+    let meshById = {};
+    let hotspotElements = {};
+    let selectionRing = null;
+    let flowParticles = [];
+    let barMeshesPre = [];
+    let barMeshesPost = [];
+    let wtpGateGroup = null;
+    let adverseGateGroup = null;
+    let clock = null;
+    let animFrameId = null;
+
+    // Custom Orbit Camera Controller state
+    const CAM = {
+      target: new THREE.Vector3(0, 0.6, 0.2),
+      desiredTarget: new THREE.Vector3(0, 0.6, 0.2),
+      spherical: new THREE.Spherical(20.5, 0.92, 0.0),
+      desiredSpherical: new THREE.Spherical(20.5, 0.92, 0.0),
+      isDragging: false,
+      isPanning: false,
+      lastX: 0,
+      lastY: 0,
+      dragDistance: 0,
+      hoveredId: null
+    };
+
+    function createCanvasCardTexture(title, subtitle, accentHex, stampText, isDarkPanel) {
+      const cv = document.createElement(`canvas`);
+      cv.width = 512;
+      cv.height = 340;
+      const ctx = cv.getContext(`2d`);
+
+      ctx.fillStyle = isDarkPanel ? `#111b2e` : `#f5efe2`;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      // Top accent rule
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 0, cv.width, 16);
+
+      // Border
+      ctx.strokeStyle = isDarkPanel ? `#384d73` : `#c8bea8`;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, cv.width - 6, cv.height - 6);
+
+      // Simulated document header & ruled lines
+      ctx.fillStyle = isDarkPanel ? `#f2ece1` : `#161f30`;
+      ctx.font = `bold 34px Georgia, serif`;
+      ctx.fillText(title.slice(0, 24), 26, 68);
+
+      ctx.fillStyle = isDarkPanel ? `#9ba8bf` : `#4a5568`;
+      ctx.font = `600 22px monospace`;
+      ctx.fillText(subtitle.slice(0, 34), 26, 108);
+
+      ctx.strokeStyle = isDarkPanel ? `#21304d` : `#d4cab4`;
+      ctx.lineWidth = 2;
+      for (let y = 136; y <= 250; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(26, y);
+        ctx.lineTo(cv.width - 26, y);
+        ctx.stroke();
+      }
+
+      // Stamp
+      if (stampText) {
+        ctx.save();
+        ctx.translate(345, 265);
+        ctx.rotate(-0.08);
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(-130, -28, 260, 52);
+        ctx.fillStyle = accentHex;
+        ctx.font = `bold 24px monospace`;
+        ctx.textAlign = `center`;
+        ctx.fillText(stampText.slice(0, 18), 0, 7);
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createBoardTexture(headerText, lines, accentHex) {
+      const cv = document.createElement(`canvas`);
+      cv.width = 640;
+      cv.height = 420;
+      const ctx = cv.getContext(`2d`);
+
+      ctx.fillStyle = `#0e1626`;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, cv.width - 16, cv.height - 16);
+
+      ctx.fillStyle = accentHex;
+      ctx.font = `bold 32px monospace`;
+      ctx.fillText(headerText, 30, 58);
+
+      ctx.strokeStyle = `#384d73`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(30, 76);
+      ctx.lineTo(cv.width - 30, 76);
+      ctx.stroke();
+
+      let y = 122;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillStyle = i % 2 === 0 ? `#f2ece1` : `#7cc4e8`;
+        ctx.font = `600 24px monospace`;
+        ctx.fillText(lines[i], 30, y);
+        y += 48;
+      }
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function registerInteractive(mesh, itemId) {
+      mesh.userData.itemId = itemId;
+      interactiveMeshes.push(mesh);
+      if (!meshById[itemId]) meshById[itemId] = mesh;
+    }
+
+    function initDiorama3D() {
+      const canvas = document.getElementById(`diorama-canvas`);
+      if (!canvas || typeof THREE === `undefined`) return;
+
+      clock = new THREE.Clock();
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a101d);
+      scene.fog = new THREE.FogExp2(0x0a101d, 0.018);
+
+      const width = canvas.clientWidth || 800;
+      const height = canvas.clientHeight || 580;
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
+      setCameraFromSpherical(ZONE_CAMERAS.all.pos, ZONE_CAMERAS.all.target, true);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: `high-performance` });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
+      // Lighting: Observatory midnight ambiance + 4 warm/cool zone spotlights
+      const hemi = new THREE.HemisphereLight(0x7cc4e8, 0x0a101d, 0.65);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+      keyLight.position.set(8, 16, 10);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 45;
+      keyLight.shadow.camera.left = -12;
+      keyLight.shadow.camera.right = 12;
+      keyLight.shadow.camera.top = 12;
+      keyLight.shadow.camera.bottom = -12;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x7cc4e8, 0.55);
+      rimLight.position.set(-10, 8, -10);
+      scene.add(rimLight);
+
+      // Zone accent point lights
+      const z1Light = new THREE.PointLight(0xdfaa5b, 1.4, 9); z1Light.position.set(-4.6, 3.2, 2.7); scene.add(z1Light);
+      const z2Light = new THREE.PointLight(0xf27474, 1.4, 9); z2Light.position.set(-4.8, 3.2, -2.9); scene.add(z2Light);
+      const z3Light = new THREE.PointLight(0x7cc4e8, 1.4, 9); z3Light.position.set(4.8, 3.4, -2.8); scene.add(z3Light);
+      const z4Light = new THREE.PointLight(0x52d19c, 1.2, 9); z4Light.position.set(4.8, 3.2, 2.5); scene.add(z4Light);
+
+      // Base Studio Plinth & Grid
+      const plinthGeo = new THREE.BoxGeometry(16.6, 0.4, 11.6);
+      const plinthMat = new THREE.MeshStandardMaterial({ color: 0x0e1626, roughness: 0.75, metalness: 0.2 });
+      const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+      plinth.position.y = -0.2;
+      plinth.receiveShadow = true;
+      scene.add(plinth);
+
+      const trimGeo = new THREE.BoxGeometry(16.8, 0.08, 11.8);
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xdfaa5b, roughness: 0.35, metalness: 0.8 });
+      const trim = new THREE.Mesh(trimGeo, trimMat);
+      trim.position.y = -0.38;
+      scene.add(trim);
+
+      const gridHelper = new THREE.GridHelper(16, 32, 0x384d73, 0x17243c);
+      gridHelper.position.y = 0.01;
+      scene.add(gridHelper);
+
+      // Build the 4 Zone Platforms
+      buildZonePlatform(-4.6, 2.7, 6.2, 4.4, 0x17243c, 0x52d19c); // Zona 1
+      buildZonePlatform(-4.6, -2.8, 6.2, 4.4, 0x1a1622, 0xf27474); // Zona 2
+      buildZonePlatform(4.8, -2.8, 6.2, 4.4, 0x111f33, 0x7cc4e8); // Zona 3
+      buildZonePlatform(4.8, 2.7, 6.2, 4.4, 0x14222b, 0xdfaa5b); // Zona 4
+
+      // Populate Each Zone with Procedural Props
+      buildZone1Props();
+      buildZone2Props();
+      buildZone3Props();
+      buildZone4Props();
+
+      // Inter-zone Forensic Trail Connections
+      buildAuditTrailLines();
+
+      // Selection Ring
+      const ringGeo = new THREE.RingGeometry(0.42, 0.52, 32);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xdfaa5b, side: THREE.DoubleSide });
+      selectionRing = new THREE.Mesh(ringGeo, ringMat);
+      selectionRing.rotation.x = -Math.PI / 2;
+      selectionRing.position.set(-6.1, 0.14, 2.3);
+      scene.add(selectionRing);
+
+      // Build Hotspot DOM Buttons
+      buildHotspotElements();
+
+      // Bind Canvas Pointer Events
+      bindCanvasEvents(canvas);
+      window.addEventListener(`resize`, handleResize);
+
+      // Start Single Render Loop
+      cancelAnimationFrame(animFrameId);
+      animateDiorama();
+    }
+
+    function buildZonePlatform(x, z, w, d, bodyHex, edgeHex) {
+      const geo = new THREE.BoxGeometry(w, 0.16, d);
+      const mat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.65, metalness: 0.25 });
+      const base = new THREE.Mesh(geo, mat);
+      base.position.set(x, 0.08, z);
+      base.receiveShadow = true;
+      base.castShadow = true;
+      scene.add(base);
+
+      const edges = new THREE.EdgesGeometry(geo);
+      const lineMat = new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: 0.7 });
+      const wire = new THREE.LineSegments(edges, lineMat);
+      wire.position.copy(base.position);
+      scene.add(wire);
+    }
+
+    function buildDocumentMesh(item, w, h, accentHex, rotY, tiltX, isDark) {
+      const tex = createCanvasCardTexture(item.code, item.entity, accentHex, item.stampText, isDark);
+      const geo = new THREE.BoxGeometry(w, 0.04, h);
+      const sideMat = new THREE.MeshStandardMaterial({ color: isDark ? 0x21304d : 0xd4cab4, roughness: 0.6 });
+      const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+      const mats = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
+      const mesh = new THREE.Mesh(geo, mats);
+      mesh.position.set(item.pos[0], item.pos[1], item.pos[2]);
+      mesh.rotation.y = rotY || 0;
+      mesh.rotation.x = tiltX || 0;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      registerInteractive(mesh, item.id);
+      return mesh;
+    }
+
+    function buildZone1Props() {
+      // Valid Three-Way Match Stack (RS Prima Sehat)
+      const validItem = AUDIT_ITEMS.find(function(i) { return i.id === `z1-twm-prima`; });
+      if (validItem) {
+        const stackOffsets = [0.22, 0.30, 0.38, 0.46];
+        for (let s = 0; s < stackOffsets.length; s++) {
+          const sheetGeo = new THREE.BoxGeometry(1.15, 0.03, 0.8);
+          const sheetMat = new THREE.MeshStandardMaterial({ color: 0xf5efe2, roughness: 0.5 });
+          const sheet = new THREE.Mesh(sheetGeo, sheetMat);
+          sheet.position.set(-6.1 + s * 0.04, stackOffsets[s], 2.3 + (s - 1.5) * 0.05);
+          sheet.rotation.y = (s - 1.5) * 0.08;
+          sheet.castShadow = true;
+          scene.add(sheet);
+        }
+        buildDocumentMesh(validItem, 1.2, 0.84, `#52d19c`, 0.08, 0, false);
+
+        // Green Validation Stamp Cylinder
+        const stampGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.28, 20);
+        const stampMat = new THREE.MeshStandardMaterial({ color: 0x52d19c, roughness: 0.3, metalness: 0.4 });
+        const stamp = new THREE.Mesh(stampGeo, stampMat);
+        stamp.position.set(-5.45, 0.32, 1.85);
+        stamp.castShadow = true;
+        scene.add(stamp);
+      }
+
+      // 6 Anomaly Sample Cards on Zona 1
+      const anomalyIds = [`z1-si-9122`, `z1-si-9140`, `z1-bol-5455`, `z1-si-9175`, `z1-si-9198`, `z1-si-9205`];
+      const angles = [-0.22, 0.14, -0.1, 0.18, -0.15, 0.25];
+      for (let i = 0; i < anomalyIds.length; i++) {
+        const item = AUDIT_ITEMS.find(function(x) { return x.id === anomalyIds[i]; });
+        if (!item) continue;
+        const accent = item.id === `z1-si-9205` ? `#f27474` : `#e07a5f`;
+        buildDocumentMesh(item, 0.82, 0.58, accent, angles[i], -0.14, false);
+
+        // Brass/Coral pin on corner
+        const pinGeo = new THREE.SphereGeometry(0.06, 12, 12);
+        const pinMat = new THREE.MeshStandardMaterial({
+          color: item.id === `z1-si-9205` ? 0xf27474 : 0xdfaa5b,
+          emissive: item.id === `z1-si-9205` ? 0x551111 : 0x332200
+        });
+        const pin = new THREE.Mesh(pinGeo, pinMat);
+        pin.position.set(item.pos[0], item.pos[1] + 0.12, item.pos[2] - 0.18);
+        scene.add(pin);
+      }
+
+      // Animated Vouching/Tracing Flow Path in Zona 1
+      const pathCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-6.4, 0.72, 2.3),
+        new THREE.Vector3(-5.2, 0.95, 2.1),
+        new THREE.Vector3(-4.0, 0.85, 2.7),
+        new THREE.Vector3(-3.1, 0.72, 2.8)
+      ]);
+      const tubeGeo = new THREE.TubeGeometry(pathCurve, 32, 0.02, 8, false);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: 0x7cc4e8, transparent: true, opacity: 0.45 });
+      scene.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+      for (let p = 0; p < 4; p++) {
+        const orbGeo = new THREE.SphereGeometry(0.065, 12, 12);
+        const orbMat = new THREE.MeshBasicMaterial({ color: 0x52d19c });
+        const orb = new THREE.Mesh(orbGeo, orbMat);
+        scene.add(orb);
+        flowParticles.push({ mesh: orb, curve: pathCurve, offset: p * 0.25 });
+      }
+    }
+
+    function buildZone2Props() {
+      // Evidence Cork/Midnight Standing Board for Konfirmasi 104
+      const boardGeo = new THREE.BoxGeometry(3.2, 1.9, 0.12);
+      const boardMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.85 });
+      const board = new THREE.Mesh(boardGeo, boardMat);
+      board.position.set(-4.9, 1.15, -3.7);
+      board.castShadow = true;
+      scene.add(board);
+
+      const confItem = AUDIT_ITEMS.find(function(i) { return i.id === `z2-conf-104`; });
+      if (confItem) {
+        const tex = createCanvasCardTexture(confItem.code, confItem.entity, `#f27474`, `DISANGKAL`, false);
+        const cardGeo = new THREE.BoxGeometry(1.45, 1.05, 0.05);
+        const cardMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+        const card = new THREE.Mesh(cardGeo, cardMat);
+        card.position.set(confItem.pos[0], confItem.pos[1], confItem.pos[2]);
+        card.rotation.x = -0.18;
+        card.rotation.y = 0.2;
+        card.castShadow = true;
+        scene.add(card);
+        registerInteractive(card, confItem.id);
+      }
+
+      const lapItem = AUDIT_ITEMS.find(function(i) { return i.id === `z2-lapping`; });
+      if (lapItem) {
+        buildDocumentMesh(lapItem, 1.15, 0.82, `#f27474`, -0.18, -0.05, false);
+        // Bank Mandiri Slate Ledger Slab beside it
+        const bankGeo = new THREE.BoxGeometry(0.65, 0.16, 0.9);
+        const bankMat = new THREE.MeshStandardMaterial({ color: 0x1c3d6e, roughness: 0.4, metalness: 0.3 });
+        const bank = new THREE.Mesh(bankGeo, bankMat);
+        bank.position.set(-3.2, 0.25, -2.5);
+        bank.castShadow = true;
+        scene.add(bank);
+      }
+
+      const woItem = AUDIT_ITEMS.find(function(i) { return i.id === `z2-wo-088`; });
+      if (woItem) {
+        buildDocumentMesh(woItem, 1.05, 0.78, `#dfaa5b`, 0.22, -0.08, false);
+      }
+    }
+
+    function buildZone3Props() {
+      // Tall Standing WP Ref: S-100 Board
+      const s100Item = AUDIT_ITEMS.find(function(i) { return i.id === `z3-lead-s100`; });
+      if (s100Item) {
+        const tex = createBoardTexture(
+          `WP REF: S-100 · LEAD SCHEDULE`,
+          [
+            `Penjualan : 18,50 M -> 15,914 M`,
+            `Piutang   :  5,35 M ->  2,699 M`,
+            `EBT       : +2,40 M -> -186 Jt`,
+            `Total AJP : Rp 5.238.160.000`
+          ],
+          `#7cc4e8`
+        );
+        const boardGeo = new THREE.BoxGeometry(2.3, 1.55, 0.12);
+        const sideMat = new THREE.MeshStandardMaterial({ color: 0x17243c, roughness: 0.5 });
+        const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+        const board = new THREE.Mesh(boardGeo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+        board.position.set(s100Item.pos[0], s100Item.pos[1], s100Item.pos[2]);
+        board.rotation.y = -0.25;
+        board.castShadow = true;
+        scene.add(board);
+        registerInteractive(board, s100Item.id);
+      }
+
+      // Dynamic 3D Lead Schedule Comparison Bars right in front of S-100
+      const barMetrics = [
+        { x: 5.2, z: -1.8, preH: 1.85, postH: 1.59, colorPost: 0xdfaa5b }, // Penjualan
+        { x: 5.9, z: -1.8, preH: 1.15, postH: 0.58, colorPost: 0xdfaa5b }, // Piutang
+        { x: 6.6, z: -1.8, preH: 0.85, postH: 0.12, colorPost: 0xf27474 }  // EBT
+      ];
+
+      for (let b = 0; b < barMetrics.length; b++) {
+        const bm = barMetrics[b];
+        const preGeo = new THREE.BoxGeometry(0.24, 1, 0.24);
+        const preMat = new THREE.MeshStandardMaterial({ color: 0x7cc4e8, roughness: 0.35, transparent: true, opacity: 0.65 });
+        const preBar = new THREE.Mesh(preGeo, preMat);
+        preBar.scale.y = bm.preH;
+        preBar.position.set(bm.x - 0.14, 0.16 + bm.preH * 0.5, bm.z);
+        preBar.castShadow = true;
+        scene.add(preBar);
+        barMeshesPre.push({ mesh: preBar, targetH: bm.preH });
+
+        const postGeo = new THREE.BoxGeometry(0.24, 1, 0.24);
+        const postMat = new THREE.MeshStandardMaterial({ color: bm.colorPost, roughness: 0.35 });
+        const postBar = new THREE.Mesh(postGeo, postMat);
+        postBar.scale.y = bm.postH;
+        postBar.position.set(bm.x + 0.14, 0.16 + bm.postH * 0.5, bm.z);
+        postBar.castShadow = true;
+        scene.add(postBar);
+        barMeshesPost.push({ mesh: postBar, postH: bm.postH, preH: bm.preH, colorPost: bm.colorPost });
+      }
+
+      // SA 320 Materiality Stepped Pedestals (PM 120 Jt, TE 72 Jt, SUM 3.6 Jt)
+      const saItem = AUDIT_ITEMS.find(function(i) { return i.id === `z3-sa320`; });
+      if (saItem) {
+        const steps = [
+          { dx: -0.45, h: 1.1, c: 0xdfaa5b },
+          { dx: 0.0, h: 0.7, c: 0x7cc4e8 },
+          { dx: 0.45, h: 0.3, c: 0x52d19c }
+        ];
+        const saGroup = new THREE.Group();
+        saGroup.position.set(saItem.pos[0], 0.16, saItem.pos[2]);
+        for (let k = 0; k < steps.length; k++) {
+          const st = steps[k];
+          const colGeo = new THREE.CylinderGeometry(0.18, 0.2, st.h, 20);
+          const colMat = new THREE.MeshStandardMaterial({ color: st.c, roughness: 0.35, metalness: 0.3 });
+          const col = new THREE.Mesh(colGeo, colMat);
+          col.position.set(st.dx, st.h * 0.5, 0);
+          col.castShadow = true;
+          saGroup.add(col);
+          registerInteractive(col, saItem.id);
+        }
+        scene.add(saGroup);
+      }
+
+      // 5 AJP Stacked Dossier
+      const ajpItem = AUDIT_ITEMS.find(function(i) { return i.id === `z3-ajp-stack`; });
+      if (ajpItem) {
+        for (let a = 0; a < 5; a++) {
+          const slabGeo = new THREE.BoxGeometry(1.15, 0.07, 0.8);
+          const slabMat = new THREE.MeshStandardMaterial({
+            color: a === 4 ? 0xf27474 : 0xf5efe2,
+            roughness: 0.45
+          });
+          const slab = new THREE.Mesh(slabGeo, slabMat);
+          slab.position.set(ajpItem.pos[0], 0.22 + a * 0.09, ajpItem.pos[2]);
+          slab.rotation.y = (a - 2) * 0.08;
+          slab.castShadow = true;
+          scene.add(slab);
+          registerInteractive(slab, ajpItem.id);
+        }
+      }
+    }
+
+    function buildZone4Props() {
+      // Executive Brass-Rimmed Octagonal Partner Table
+      const tableGeo = new THREE.CylinderGeometry(2.3, 2.4, 0.18, 8);
+      const tableMat = new THREE.MeshStandardMaterial({ color: 0x162235, roughness: 0.5, metalness: 0.35 });
+      const table = new THREE.Mesh(tableGeo, tableMat);
+      table.position.set(4.8, 0.25, 2.6);
+      table.receiveShadow = true;
+      scene.add(table);
+
+      // ARM / PDR Rig
+      const armItem = AUDIT_ITEMS.find(function(i) { return i.id === `z4-arm-pdr`; });
+      if (armItem) {
+        const rigGroup = new THREE.Group();
+        rigGroup.position.set(armItem.pos[0], 0.34, armItem.pos[2]);
+        const dialColors = [0x52d19c, 0xf27474, 0xe07a5f, 0xdfaa5b];
+        const dialHeights = [0.35, 1.05, 1.15, 0.28];
+        for (let d = 0; d < 4; d++) {
+          const cylGeo = new THREE.CylinderGeometry(0.13, 0.13, dialHeights[d], 16);
+          const cylMat = new THREE.MeshStandardMaterial({ color: dialColors[d], roughness: 0.3 });
+          const cyl = new THREE.Mesh(cylGeo, cylMat);
+          cyl.position.set((d - 1.5) * 0.34, dialHeights[d] * 0.5, 0);
+          cyl.castShadow = true;
+          rigGroup.add(cyl);
+          registerInteractive(cyl, armItem.id);
+        }
+        scene.add(rigGroup);
+      }
+
+      // Opinion Gate 1: SA 700 / SA 706 (WTP + EoM)
+      const wtpItem = AUDIT_ITEMS.find(function(i) { return i.id === `z4-gate-wtp`; });
+      if (wtpItem) {
+        wtpGateGroup = buildOpinionGate(wtpItem, 0x52d19c, `SA 700/706`, `WTP + EOM`);
+      }
+
+      // Opinion Gate 2: SA 705 (Adverse)
+      const advItem = AUDIT_ITEMS.find(function(i) { return i.id === `z4-gate-adverse`; });
+      if (advItem) {
+        adverseGateGroup = buildOpinionGate(advItem, 0xf27474, `SA 705`, `ADVERSE`);
+      }
+    }
+
+    function buildOpinionGate(item, hexNum, title, subtitle) {
+      const grp = new THREE.Group();
+      grp.position.set(item.pos[0], 0.34, item.pos[2]);
+      grp.rotation.y = -0.35;
+
+      const pillarGeo = new THREE.BoxGeometry(0.14, 1.35, 0.18);
+      const pillarMat = new THREE.MeshStandardMaterial({ color: hexNum, roughness: 0.35, metalness: 0.4 });
+      const leftP = new THREE.Mesh(pillarGeo, pillarMat);
+      leftP.position.set(-0.5, 0.68, 0);
+      leftP.castShadow = true;
+      grp.add(leftP);
+
+      const rightP = new THREE.Mesh(pillarGeo, pillarMat);
+      rightP.position.set(0.5, 0.68, 0);
+      rightP.castShadow = true;
+      grp.add(rightP);
+
+      const lintelGeo = new THREE.BoxGeometry(1.24, 0.22, 0.24);
+      const lintel = new THREE.Mesh(lintelGeo, pillarMat);
+      lintel.position.set(0, 1.42, 0);
+      lintel.castShadow = true;
+      grp.add(lintel);
+
+      const tex = createBoardTexture(title, [subtitle], `#` + hexNum.toString(16).padStart(6, `0`));
+      const signGeo = new THREE.PlaneGeometry(0.86, 0.56);
+      const signMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+      const sign = new THREE.Mesh(signGeo, signMat);
+      sign.position.set(0, 0.78, 0.02);
+      grp.add(sign);
+
+      registerInteractive(leftP, item.id);
+      registerInteractive(rightP, item.id);
+      registerInteractive(lintel, item.id);
+      registerInteractive(sign, item.id);
+      scene.add(grp);
+      return grp;
+    }
+
+    function buildAuditTrailLines() {
+      // Red Investigation String: SI-9205 (Zona 1) -> Konfirmasi 104 (Zona 2)
+      const redCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-5.1, 0.68, 3.5),
+        new THREE.Vector3(-6.2, 1.35, 0.3),
+        new THREE.Vector3(-5.6, 1.4, -2.8)
+      ]);
+      const redGeo = new THREE.TubeGeometry(redCurve, 40, 0.025, 8, false);
+      const redMat = new THREE.MeshBasicMaterial({ color: 0xf27474 });
+      scene.add(new THREE.Mesh(redGeo, redMat));
+
+      // Sky-blue Audit Progression Line: Zona 2 -> Zona 3 -> Zona 4
+      const blueCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-3.0, 0.4, -2.8),
+        new THREE.Vector3(0.0, 0.9, -2.8),
+        new THREE.Vector3(3.4, 0.8, -2.8),
+        new THREE.Vector3(4.8, 0.65, 0.0),
+        new THREE.Vector3(4.8, 0.65, 1.8)
+      ]);
+      const blueGeo = new THREE.TubeGeometry(blueCurve, 50, 0.024, 8, false);
+      const blueMat = new THREE.MeshBasicMaterial({ color: 0x7cc4e8, transparent: true, opacity: 0.6 });
+      scene.add(new THREE.Mesh(blueGeo, blueMat));
+    }
+
+    /* =========================================================================
+       5. PROJECTED 3D HOTSPOTS
+       ========================================================================= */
+    function buildHotspotElements() {
+      const layer = document.getElementById(`hotspot-layer`);
+      if (!layer) return;
+      layer.innerHTML = ``;
+      hotspotElements = {};
+
+      for (let i = 0; i < AUDIT_ITEMS.length; i++) {
+        const item = AUDIT_ITEMS[i];
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `hotspot-btn`;
+        btn.dataset.id = item.id;
+        btn.onclick = (function(id) {
+          return function() { selectEvidenceItem(id, true); };
+        })(item.id);
+
+        const dot = document.createElement(`span`);
+        dot.className = `hotspot-dot ` + item.category;
+        btn.appendChild(dot);
+
+        const lbl = document.createElement(`span`);
+        lbl.textContent = item.code;
+        btn.appendChild(lbl);
+
+        layer.appendChild(btn);
+        hotspotElements[item.id] = btn;
+      }
+    }
+
+    function updateHotspotsProjection() {
+      if (!camera || !renderer) return;
+      const canvas = renderer.domElement;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const vec = new THREE.Vector3();
+
+      for (let i = 0; i < AUDIT_ITEMS.length; i++) {
+        const item = AUDIT_ITEMS[i];
+        const btn = hotspotElements[item.id];
+        if (!btn) continue;
+
+        vec.set(item.pos[0], item.pos[1] + 0.45, item.pos[2]);
+        vec.project(camera);
+
+        if (vec.z > 1 || vec.z < -1) {
+          btn.style.display = `none`;
+          continue;
+        }
+
+        const sx = (vec.x * 0.5 + 0.5) * w;
+        const sy = (-vec.y * 0.5 + 0.5) * h;
+
+        if (sx < 10 || sx > w - 10 || sy < 52 || sy > h - 42) {
+          btn.style.display = `none`;
+          continue;
+        }
+
+        btn.style.display = `inline-flex`;
+        btn.style.left = sx.toFixed(1) + `px`;
+        btn.style.top = sy.toFixed(1) + `px`;
+
+        const matchesZone = APP_STATE.activeZone === `all` || String(item.zone) === String(APP_STATE.activeZone);
+        const matchesCat = APP_STATE.categoryFilter === `all` || item.filterGroup === APP_STATE.categoryFilter;
+
+        btn.classList.toggle(`is-selected`, item.id === APP_STATE.selectedId);
+        btn.classList.toggle(`is-dimmed`, !(matchesZone && matchesCat));
+      }
+    }
+
+    /* =========================================================================
+       6. CAMERA ORBIT, PAN, ZOOM & TWEENING
+       ========================================================================= */
+    function setCameraFromSpherical(posArr, targetArr, immediate) {
+      const t = new THREE.Vector3(targetArr[0], targetArr[1], targetArr[2]);
+      const p = new THREE.Vector3(posArr[0], posArr[1], posArr[2]);
+      const offset = p.clone().sub(t);
+      const sph = new THREE.Spherical().setFromVector3(offset);
+
+      CAM.desiredTarget.copy(t);
+      CAM.desiredSpherical.copy(sph);
+      if (immediate) {
+        CAM.target.copy(t);
+        CAM.spherical.copy(sph);
+        applyCameraTransform();
+      }
+    }
+
+    function applyCameraTransform() {
+      if (!camera) return;
+      const offset = new THREE.Vector3().setFromSpherical(CAM.spherical);
+      camera.position.copy(CAM.target).add(offset);
+      camera.lookAt(CAM.target);
+    }
+
+    function bindCanvasEvents(canvas) {
+      canvas.addEventListener(`contextmenu`, function(e) { e.preventDefault(); });
+
+      canvas.addEventListener(`pointerdown`, function(e) {
+        CAM.isDragging = true;
+        CAM.isPanning = e.button === 2 || e.shiftKey;
+        CAM.lastX = e.clientX;
+        CAM.lastY = e.clientY;
+        CAM.dragDistance = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener(`pointermove`, function(e) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        if (CAM.isDragging) {
+          const dx = e.clientX - CAM.lastX;
+          const dy = e.clientY - CAM.lastY;
+          CAM.lastX = e.clientX;
+          CAM.lastY = e.clientY;
+          CAM.dragDistance += Math.hypot(dx, dy);
+
+          if (CAM.isPanning) {
+            const panSpeed = CAM.desiredSpherical.radius * 0.0014;
+            const forward = new THREE.Vector3();
+            camera.getWorldDirection(forward);
+            forward.y = 0;
+            forward.normalize();
+            const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+            CAM.desiredTarget.addScaledVector(right, -dx * panSpeed);
+            CAM.desiredTarget.addScaledVector(forward, dy * panSpeed);
+            CAM.desiredTarget.x = Math.max(-8, Math.min(8, CAM.desiredTarget.x));
+            CAM.desiredTarget.z = Math.max(-6, Math.min(6, CAM.desiredTarget.z));
+          } else {
+            CAM.desiredSpherical.theta -= dx * 0.0065;
+            CAM.desiredSpherical.phi = Math.max(0.24, Math.min(1.36, CAM.desiredSpherical.phi - dy * 0.0065));
+          }
+          return;
+        }
+
+        // Hover raycast
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(interactiveMeshes, false);
+        if (hits.length > 0) {
+          CAM.hoveredId = hits[0].object.userData.itemId;
+          canvas.style.cursor = `pointer`;
+        } else {
+          CAM.hoveredId = null;
+          canvas.style.cursor = `grab`;
+        }
+      });
+
+      canvas.addEventListener(`pointerup`, function(e) {
+        if (CAM.isDragging && CAM.dragDistance < 6) {
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false);
+          if (hits.length > 0 && hits[0].object.userData.itemId) {
+            selectEvidenceItem(hits[0].object.userData.itemId, true);
+          }
+        }
+        CAM.isDragging = false;
+        CAM.isPanning = false;
+      });
+
+      canvas.addEventListener(`wheel`, function(e) {
+        e.preventDefault();
+        CAM.desiredSpherical.radius = Math.max(4.5, Math.min(26, CAM.desiredSpherical.radius + e.deltaY * 0.01));
+      }, { passive: false });
+    }
+
+    function handleResize() {
+      const canvas = document.getElementById(`diorama-canvas`);
+      if (!canvas || !renderer || !camera) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function animateDiorama() {
+      const elapsed = clock ? clock.getElapsedTime() : 0;
+
+      if (APP_STATE.autoRotate && !CAM.isDragging) {
+        CAM.desiredSpherical.theta += 0.0025;
+      }
+
+      // Smoothly damp camera target & spherical coordinates
+      CAM.target.lerp(CAM.desiredTarget, 0.1);
+      CAM.spherical.radius += (CAM.desiredSpherical.radius - CAM.spherical.radius) * 0.1;
+      CAM.spherical.phi += (CAM.desiredSpherical.phi - CAM.spherical.phi) * 0.1;
+      CAM.spherical.theta += (CAM.desiredSpherical.theta - CAM.spherical.theta) * 0.1;
+      applyCameraTransform();
+
+      // Animate Vouching vs Tracing particles in Zona 1
+      const flowDir = APP_STATE.flowMode === `vouching` ? 1 : -1;
+      for (let i = 0; i < flowParticles.length; i++) {
+        const fp = flowParticles[i];
+        const t = ((elapsed * 0.25 * flowDir + fp.offset) % 1 + 1) % 1;
+        fp.curve.getPointAt(t, fp.mesh.position);
+        fp.mesh.material.color.setHex(APP_STATE.flowMode === `vouching` ? 0x52d19c : 0xdfaa5b);
+      }
+
+      // Animate 3D Lead Schedule Bars smoothly (Pre vs Post Audit)
+      for (let b = 0; b < barMeshesPost.length; b++) {
+        const bm = barMeshesPost[b];
+        const targetH = APP_STATE.showPostAudit3D ? bm.postH : bm.preH;
+        bm.mesh.scale.y += (targetH - bm.mesh.scale.y) * 0.12;
+        bm.mesh.position.y = 0.16 + bm.mesh.scale.y * 0.5;
+      }
+
+      // Pulse selection ring
+      if (selectionRing) {
+        const s = 1 + Math.sin(elapsed * 3.5) * 0.08;
+        selectionRing.scale.set(s, s, 1);
+      }
+
+      // Pulse selected Opinion Gate
+      if (wtpGateGroup && adverseGateGroup) {
+        const wtpScale = APP_STATE.selectedOpinion === `wtp` ? 1.08 : (APP_STATE.selectedOpinion === `adverse` ? 0.92 : 1.0);
+        const advScale = APP_STATE.selectedOpinion === `adverse` ? 1.08 : (APP_STATE.selectedOpinion === `wtp` ? 0.92 : 1.0);
+        wtpGateGroup.scale.setScalar(wtpScale);
+        adverseGateGroup.scale.setScalar(advScale);
+      }
+
+      renderer.render(scene, camera);
+      updateHotspotsProjection();
+      animFrameId = requestAnimationFrame(animateDiorama);
+    }
+
+    /* =========================================================================
+       7. USER INTERACTIONS & HOISTED HANDLERS
+       ========================================================================= */
+    function focusZone(zone) {
+      APP_STATE.activeZone = zone;
+      const preset = ZONE_CAMERAS[zone] || ZONE_CAMERAS.all;
+      setCameraFromSpherical(preset.pos, preset.target, false);
+
+      const zoneBtns = document.querySelectorAll(`.btn-zone`);
+      for (let i = 0; i < zoneBtns.length; i++) {
+        zoneBtns[i].classList.toggle(`is-active`, String(zoneBtns[i].dataset.zone) === String(zone));
+      }
+
+      const dirSelect = document.getElementById(`filter-zone-select`);
+      if (dirSelect) dirSelect.value = String(zone);
+      filterDirectory();
+    }
+
+    function resetCamera() {
+      focusZone(`all`);
+      setCategoryFilter(`all`);
+    }
+
+    function toggleAuditFlow() {
+      APP_STATE.flowMode = APP_STATE.flowMode === `vouching` ? `tracing` : `vouching`;
+      const btn = document.getElementById(`btn-mode-flow`);
+      if (btn) {
+        btn.textContent = APP_STATE.flowMode === `vouching` ? `Alur: Vouching` : `Alur: Tracing`;
+      }
+    }
+
+    function toggleAuditComparison3D() {
+      APP_STATE.showPostAudit3D = !APP_STATE.showPostAudit3D;
+      const btn = document.getElementById(`btn-toggle-audit`);
+      if (btn) {
+        btn.textContent = APP_STATE.showPostAudit3D ? `3D: Sesudah Audit` : `3D: Sebelum Audit`;
+      }
+    }
+
+    function toggleAutoRotate() {
+      APP_STATE.autoRotate = !APP_STATE.autoRotate;
+      const btn = document.getElementById(`btn-autorotate`);
+      if (btn) {
+        btn.textContent = APP_STATE.autoRotate ? `Putar: On` : `Putar: Off`;
+        btn.classList.toggle(`btn-primary`, APP_STATE.autoRotate);
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      APP_STATE.categoryFilter = cat;
+      const btns = document.querySelectorAll(`[data-cat]`);
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle(`is-active`, btns[i].dataset.cat === cat);
+      }
+    }
+
+    function switchRailTab(tabName) {
+      const tabBtns = document.querySelectorAll(`.rail-tab-btn`);
+      for (let i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].classList.toggle(`is-active`, tabBtns[i].dataset.tab === tabName);
+      }
+      const panes = document.querySelectorAll(`.rail-pane`);
+      for (let j = 0; j < panes.length; j++) {
+        panes[j].classList.toggle(`is-active`, panes[j].id === `rail-pane-` + tabName);
+      }
+    }
+
+    function selectEvidenceItem(id, flyCamera) {
+      const item = AUDIT_ITEMS.find(function(x) { return x.id === id; });
+      if (!item) return;
+
+      APP_STATE.selectedId = id;
+      if (APP_STATE.inspectedIds.indexOf(id) === -1) {
+        APP_STATE.inspectedIds.push(id);
+      }
+
+      if (flyCamera && CAM) {
+        const camPos = [item.pos[0] + 1.8, item.pos[1] + 2.4, item.pos[2] + 3.4];
+        setCameraFromSpherical(camPos, item.pos, false);
+      }
+
+      if (selectionRing) {
+        selectionRing.position.set(item.pos[0], 0.14, item.pos[2]);
+      }
+
+      if (id === `z4-gate-wtp`) selectPartnerOpinion(`wtp`);
+      if (id === `z4-gate-adverse`) selectPartnerOpinion(`adverse`);
+
+      switchRailTab(`inspect`);
+      renderInspectorCard(item);
+      updateKPIStrip();
+      filterDirectory();
+      saveAppState();
+    }
+
+    function renderInspectorCard(item) {
+      const container = document.getElementById(`inspector-content`);
+      if (!container || !item) return;
+
+      const badgeClass = item.category === `valid`
+        ? `badge-positive`
+        : (item.category === `fraud` ? `badge-error` : (item.category === `anomali` ? `badge-coral` : `badge-brass`));
+
+      container.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); flex-wrap:wrap;">
+          <span class="coord-label">` + item.zoneName + `</span>
+          <span class="badge ` + badgeClass + `">` + item.statusLabel + `</span>
+        </div>
+        <h2 class="sub-heading" style="margin-top:var(--space-xs);">` + item.title + `</h2>
+        <div class="observation-well" style="margin-top:var(--space-xs);">
+          <div style="display:grid; grid-template-columns:1fr; gap:var(--space-xs);">
+            <div><span class="mono-label">Entitas / Pihak:</span> <strong>` + item.entity + `</strong></div>
+            <div><span class="mono-label">Nilai Terdampak:</span> <strong class="num-brass">` + item.amount + `</strong></div>
+            <div><span class="mono-label">Prosedur Uji:</span> ` + item.procedure + `</div>
+            <div><span class="mono-label">Asersi &amp; Standar:</span> ` + item.assertion + ` · ` + item.saRef + `</div>
+            <div><span class="mono-label">Keterkaitan AJP:</span> <strong class="num-neg">` + item.ajpRef + `</strong></div>
+          </div>
+        </div>
+        <div>
+          <span class="mono-label">Ringkasan Bukti</span>
+          <p style="margin:var(--space-xs) 0 0;">` + item.summary + `</p>
+        </div>
+        <div>
+          <span class="mono-label">Analisis &amp; Kesimpulan Auditor</span>
+          <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">` + item.finding + `</p>
+        </div>
+        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; margin-top:var(--space-xs);">
+          <button type="button" class="btn btn-primary" style="flex:1 1 auto;" onclick="openDocModal('` + item.id + `')">
+            Buka Kartu Faksimili Dokumen
+          </button>
+          <button type="button" class="btn" onclick="focusZone(` + item.zone + `)">
+            Lihat Zona ` + item.zone + `
+          </button>
+        </div>
+      `;
+    }
+
+    function openDocModal(id) {
+      const item = AUDIT_ITEMS.find(function(x) { return x.id === id; });
+      const modal = document.getElementById(`doc-modal`);
+      const body = document.getElementById(`modal-facsimile-body`);
+      const notes = document.getElementById(`modal-audit-notes`);
+      const zoneLbl = document.getElementById(`modal-doc-zone`);
+      const titleEl = document.getElementById(`modal-doc-title`);
+      if (!item || !modal || !body || !notes) return;
+
+      if (zoneLbl) zoneLbl.textContent = item.zoneName + ` · ` + item.saRef;
+      if (titleEl) titleEl.textContent = item.title;
+
+      let fieldsHtml = ``;
+      for (let i = 0; i < item.docFields.length; i++) {
+        const f = item.docFields[i];
+        fieldsHtml += `
+          <div>
+            <div class="facsimile-kv-label">` + f.k + `</div>
+            <div class="facsimile-kv-val">` + f.v + `</div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <div class="facsimile-header">
+          <div>
+            <div class="facsimile-meta">DOKUMEN INSPEKSI AUDIT · PT NUSANTARA DISTRIBUSI MEDIKA</div>
+            <h3 class="facsimile-title">` + item.code + `</h3>
+          </div>
+          <span class="facsimile-stamp ` + (item.isValidStamp ? `is-valid` : ``) + `">` + item.stampText + `</span>
+        </div>
+        <div class="facsimile-rows">` + fieldsHtml + `</div>
+        <p style="margin:0; font-size:var(--body-size); color:var(--paper-ink);">
+          <strong>Catatan Dokumen:</strong> ` + item.summary + `
+        </p>
+      `;
+
+      notes.innerHTML = `
+        <span class="coord-label">Kesimpulan Kertas Kerja &amp; Tindak Lanjut</span>
+        <p style="margin:var(--space-xs) 0;">` + item.finding + `</p>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm);">
+          <span class="badge badge-brass">Prosedur: ` + item.procedure + `</span>
+          <span class="badge ` + (item.isValidStamp ? `badge-positive` : `badge-error`) + `">` + item.ajpRef + `</span>
+        </div>
+      `;
+
+      modal.classList.add(`is-open`);
+    }
+
+    function closeDocModal() {
+      const modal = document.getElementById(`doc-modal`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target && e.target.id === `doc-modal`) {
+        closeDocModal();
+      }
+    }
+
+    function recalcARM() {
+      const sAar = document.getElementById(`slider-aar`);
+      const sIr = document.getElementById(`slider-ir`);
+      const sCr = document.getElementById(`slider-cr`);
+      if (!sAar || !sIr || !sCr) return;
+
+      APP_STATE.aar = Number(sAar.value);
+      APP_STATE.ir = Number(sIr.value);
+      APP_STATE.cr = Number(sCr.value);
+
+      const valAar = document.getElementById(`val-aar`);
+      const valIr = document.getElementById(`val-ir`);
+      const valCr = document.getElementById(`val-cr`);
+      if (valAar) valAar.textContent = APP_STATE.aar + `%`;
+      if (valIr) valIr.textContent = APP_STATE.ir + `%`;
+      if (valCr) valCr.textContent = APP_STATE.cr + `%`;
+
+      const pdr = (APP_STATE.aar / ((APP_STATE.ir / 100) * (APP_STATE.cr / 100)));
+      const out = document.getElementById(`pdr-output`);
+      const verdict = document.getElementById(`pdr-verdict`);
+      if (out) out.textContent = pdr.toFixed(2).replace(`.`, `,`) + `%`;
+
+      if (verdict) {
+        if (pdr < 5) {
+          verdict.textContent = `PDR sangat rendah (< 5%): Wajib perluasan Test of Detailed Balances (TDB) — konfirmasi positif diperluas, uji pisah batas 100%, dan rekonsiliasi bukti kas.`;
+        } else if (pdr < 12) {
+          verdict.textContent = `PDR moderat-rendah: Tetap memerlukan pengujian substantif rinci atas saldo piutang signifikan dan sampel pisah batas akhir tahun.`;
+        } else {
+          verdict.textContent = `PDR lebih longgar: Namun pada kasus PT NDM, temuan fraud aktual Zona 2 tetap mengunci IR/CR pada tingkat tinggi.`;
+        }
+      }
+      saveAppState();
+    }
+
+    function selectPartnerOpinion(choice) {
+      APP_STATE.selectedOpinion = choice;
+      const wtpCard = document.getElementById(`rail-gate-wtp`);
+      const advCard = document.getElementById(`rail-gate-adverse`);
+      const box = document.getElementById(`opinion-rationale-box`);
+
+      if (wtpCard) wtpCard.classList.toggle(`is-active-wtp`, choice === `wtp`);
+      if (advCard) advCard.classList.toggle(`is-active-adverse`, choice === `adverse`);
+
+      if (box) {
+        if (choice === `wtp`) {
+          box.innerHTML = `
+            <span class="badge badge-positive">KEPUTUSAN PARTNER: SA 700 / SA 706</span>
+            <p style="margin:var(--space-xs) 0 0;">
+              <strong>Wajar Tanpa Pengecualian (WTP) dengan Paragraf Penekanan Suatu Hal:</strong>
+              Diterbitkan karena manajemen bersedia membukukan seluruh 5 AJP (Rp 5.238.160.000) sehingga posisi keuangan auditan mencerminkan Rugi Rp 186 Juta secara jujur, disertai pengungkapan memadai atas penyesuaian &amp; pengendalian internal.
+            </p>
+          `;
+        } else if (choice === `adverse`) {
+          box.innerHTML = `
+            <span class="badge badge-error">KEPUTUSAN PARTNER: SA 705</span>
+            <p style="margin:var(--space-xs) 0 0;">
+              <strong>Opini Tidak Wajar (Adverse Opinion):</strong>
+              Diterbitkan karena manajemen menolak membukukan AJP 01–05. Salah saji neto Rp 2,586 M melampaui PM Rp 120 Jt (>21×) dan bersifat <strong>Material &amp; Pervasif</strong> karena membalik rugi Rp 186 Jt menjadi laba semu Rp 2,4 M.
+            </p>
+          `;
+        } else {
+          box.innerHTML = `<span class="kpi-note">Pilih salah satu gerbang opini di atas (atau klik Gerbang 3D di Zona 4) untuk menetapkan rumusan opini partner.</span>`;
+        }
+      }
+
+      updateKPIStrip();
+      saveAppState();
+    }
+
+    function updateKPIStrip() {
+      const kpiIns = document.getElementById(`kpi-inspected`);
+      if (kpiIns) kpiIns.textContent = APP_STATE.inspectedIds.length + ` / ` + AUDIT_ITEMS.length;
+
+      const kpiOp = document.getElementById(`kpi-opinion-status`);
+      if (kpiOp) {
+        if (APP_STATE.selectedOpinion === `wtp`) {
+          kpiOp.textContent = `Gerbang: WTP + EoM (SA 706)`;
+        } else if (APP_STATE.selectedOpinion === `adverse`) {
+          kpiOp.textContent = `Gerbang: Tidak Wajar (SA 705)`;
+        } else {
+          kpiOp.textContent = `Gerbang Opini: Belum Dipilih`;
+        }
+      }
+    }
+
+    function filterDirectory() {
+      const qEl = document.getElementById(`search-evidence`);
+      const zEl = document.getElementById(`filter-zone-select`);
+      const sEl = document.getElementById(`filter-status-select`);
+      const grid = document.getElementById(`evidence-directory-grid`);
+      const badge = document.getElementById(`dir-count-badge`);
+      if (!grid) return;
+
+      const q = qEl ? qEl.value.trim().toLowerCase() : ``;
+      const z = zEl ? zEl.value : `all`;
+      const s = sEl ? sEl.value : `all`;
+
+      const filtered = AUDIT_ITEMS.filter(function(item) {
+        const matchZ = z === `all` || String(item.zone) === String(z);
+        const matchS = s === `all` || item.category === s;
+        const hay = (item.code + ` ` + item.title + ` ` + item.entity + ` ` + item.summary + ` ` + item.ajpRef).toLowerCase();
+        const matchQ = !q || hay.indexOf(q) !== -1;
+        return matchZ && matchS && matchQ;
+      });
+
+      if (badge) badge.textContent = `Menampilkan ` + filtered.length + ` dari ` + AUDIT_ITEMS.length + ` item`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="observation-well" style="grid-column: 1 / -1;">
+            <strong>Tidak ada bukti audit yang cocok dengan filter.</strong>
+            <p class="kpi-note" style="margin:var(--space-xs) 0 var(--space-sm);">Atur ulang kata kunci atau pilihan zona untuk melihat kembali seluruh 16 objek diorama.</p>
+            <button type="button" class="btn" onclick="resetDirectoryFilters()">Reset Filter Direktori</button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = ``;
+      for (let i = 0; i < filtered.length; i++) {
+        const it = filtered[i];
+        const isSel = it.id === APP_STATE.selectedId;
+        const isDone = APP_STATE.inspectedIds.indexOf(it.id) !== -1;
+        const badgeCls = it.category === `valid`
+          ? `badge-positive`
+          : (it.category === `fraud` ? `badge-error` : (it.category === `anomali` ? `badge-coral` : `badge-brass`));
+
+        html += `
+          <button type="button" class="evidence-card ` + (isSel ? `is-selected` : ``) + `" onclick="selectEvidenceItem('` + it.id + `', true)">
+            <div>
+              <div class="evidence-card-top">
+                <span class="coord-label">Zona ` + it.zone + ` · ` + it.code + `</span>
+                <span class="badge ` + badgeCls + `">` + (isDone ? `✓ ` : ``) + it.statusLabel + `</span>
+              </div>
+              <h3 class="evidence-card-title" style="margin-top:var(--space-xs);">` + it.title + `</h3>
+              <p class="evidence-card-desc" style="margin-top:var(--space-xs);">` + it.summary + `</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); border-top:var(--hairline); padding-top:var(--space-xs); width:100%;">
+              <span class="kpi-note">` + it.entity + `</span>
+              <span class="kpi-note num-brass">` + it.ajpRef + `</span>
+            </div>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function resetDirectoryFilters() {
+      const qEl = document.getElementById(`search-evidence`);
+      const zEl = document.getElementById(`filter-zone-select`);
+      const sEl = document.getElementById(`filter-status-select`);
+      if (qEl) qEl.value = ``;
+      if (zEl) zEl.value = `all`;
+      if (sEl) sEl.value = `all`;
+      filterDirectory();
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION
+       ========================================================================= */
+    document.addEventListener(`keydown`, function(e) {
+      if (e.key === `Escape`) closeDocModal();
+    });
+
+    async function bootstrapApp() {
+      await loadAppState();
+
+      const sAar = document.getElementById(`slider-aar`);
+      const sIr = document.getElementById(`slider-ir`);
+      const sCr = document.getElementById(`slider-cr`);
+      if (sAar) sAar.value = String(APP_STATE.aar);
+      if (sIr) sIr.value = String(APP_STATE.ir);
+      if (sCr) sCr.value = String(APP_STATE.cr);
+
+      initDiorama3D();
+      recalcARM();
+      selectPartnerOpinion(APP_STATE.selectedOpinion);
+      selectEvidenceItem(APP_STATE.selectedId, false);
+      filterDirectory();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, bootstrapApp);
+  </script>
+</body>
+</html>
