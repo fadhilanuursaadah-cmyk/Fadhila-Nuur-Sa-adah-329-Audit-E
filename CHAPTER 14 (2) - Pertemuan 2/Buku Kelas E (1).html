@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Hidup: Audit Siklus Penjualan PT NDM - Chapter 14 Arens</title>
+  <style>
+    :root {
+      --paper-base: #fdfbf7;
+      --paper-cream: #f4ede2;
+      --paper-shadow: rgba(60, 40, 20, 0.15);
+      --ink-dark: #2b2620;
+      --ink-muted: #6b6357;
+      --pencil-red: #c2410c;
+      --pencil-blue: #1d4ed8;
+      --highlighter: rgba(254, 240, 138, 0.6);
+      --sticky-yellow: #fef9c3;
+      --sticky-shadow: rgba(0, 0, 0, 0.08);
+      --border-page: #e7ded0;
+      --accent-wood: #452b14;
+      --serif-font: "Georgia", "Palatino", "Times New Roman", serif;
+      --sans-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono-font: "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #634832 0%, #2b180a 100%);
+      color: var(--ink-dark);
+      font-family: var(--serif-font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      perspective: 1500px;
+    }
+
+    /* Desk Environment */
+    .desk-header {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      color: #fce7d2;
+      font-family: var(--sans-font);
+    }
+
+    .desk-title {
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .desk-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: var(--sans-font);
+      transition: background 0.2s;
+    }
+
+    .btn-tool:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Book Stage */
+    .book-container {
+      width: 100%;
+      max-width: 1100px;
+      height: 680px;
+      position: relative;
+      background: var(--paper-base);
+      border-radius: 8px;
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.6),
+        0 0 0 10px var(--accent-wood),
+        0 0 0 12px #1f1105;
+      display: flex;
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease;
+    }
+
+    /* Spine Center Crease */
+    .book-container::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 30px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, 
+        rgba(0,0,0,0.18) 0%, 
+        rgba(0,0,0,0.02) 40%, 
+        rgba(0,0,0,0.02) 60%, 
+        rgba(0,0,0,0.18) 100%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .book-page {
+      flex: 1;
+      height: 100%;
+      padding: 36px 40px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .left-page {
+      border-right: 1px solid var(--border-page);
+      background: linear-gradient(to right, #f6f0e6, var(--paper-base) 15%);
+    }
+
+    .right-page {
+      background: linear-gradient(to left, #f6f0e6, var(--paper-base) 15%);
+    }
+
+    /* Typography & Annotations */
+    .chapter-tag {
+      font-family: var(--mono-font);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--pencil-red);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--ink-dark);
+      margin-bottom: 12px;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--paper-cream);
+      padding-bottom: 6px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--ink-dark);
+      margin-bottom: 12px;
+    }
+
+    .highlight {
+      background: var(--highlighter);
+      padding: 0 4px;
+      border-radius: 2px;
+    }
+
+    /* Sticky Note */
+    .sticky-note {
+      background: var(--sticky-yellow);
+      border: 1px solid #fef08a;
+      box-shadow: 2px 4px 10px var(--sticky-shadow);
+      padding: 12px 14px;
+      border-radius: 2px;
+      font-size: 0.85rem;
+      font-family: var(--sans-font);
+      margin: 16px 0;
+      transform: rotate(-1.5deg);
+      position: relative;
+    }
+
+    .sticky-note::before {
+      content: '📌 AUDIT RULE';
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--pencil-red);
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Pop-Up Mechanism Card (Right Page) */
+    .popup-stage {
+      background: var(--paper-cream);
+      border: 2px dashed #d5c8b5;
+      border-radius: 6px;
+      padding: 20px;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .popup-banner {
+      font-family: var(--sans-font);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--pencil-blue);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #d5c8b5;
+      padding-bottom: 6px;
+    }
+
+    /* Flap Reveal Component */
+    .flap-card {
+      background: #fff;
+      border: 1px solid #cfc2af;
+      border-radius: 4px;
+      padding: 14px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .flap-card:hover {
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .flap-question {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--pencil-red);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flap-content {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #374151;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 8px;
+      line-height: 1.5;
+    }
+
+    .flap-card.open .flap-content {
+      display: block;
+      animation: fadeIn 0.3s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive 3-Way Match Widget */
+    .selector-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .btn-select {
+      background: #fff;
+      border: 1px solid #c9bda9;
+      padding: 6px 10px;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      font-family: var(--sans-font);
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-dark);
+    }
+
+    .btn-select.active {
+      background: var(--ink-dark);
+      color: #fff;
+      border-color: var(--ink-dark);
+    }
+
+    .match-display {
+      background: #fff;
+      border: 1px solid #d1c5b4;
+      border-radius: 4px;
+      padding: 12px;
+      font-family: var(--mono-font);
+      font-size: 0.78rem;
+    }
+
+    .match-status-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    /* Risk Model Sliders */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--sans-font);
+      font-size: 0.8rem;
+    }
+
+    input[type=range] {
+      accent-color: var(--pencil-red);
+    }
+
+    /* Challenge Mode Quiz */
+    .quiz-option {
+      background: #fff;
+      border: 1px solid #d1c5b4;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+      font-family: var(--sans-font);
+      transition: all 0.2s;
+    }
+
+    .quiz-option:hover {
+      background: #f8fafc;
+      border-color: var(--pencil-blue);
+    }
+
+    .quiz-option.correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    /* Navigation Bar */
+    .book-nav {
+      margin-top: 18px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: #fdfbf7;
+      border: 1px solid #d5c8b5;
+      color: var(--ink-dark);
+      font-family: var(--sans-font);
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .chapter-indicator {
+      color: #fce7d2;
+      font-family: var(--mono-font);
+      font-size: 0.85rem;
+    }
+
+    /* Teacher Mode Zoom */
+    .teacher-active .book-container {
+      max-width: 95vw;
+      height: 90vh;
+    }
+
+    .teacher-active .left-page {
+      display: none;
+    }
+
+    .teacher-active .right-page {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="desk-header">
+    <div class="desk-title">
+      <span>📖 BUKU HIDUP AUDIT: SIKLUS PENJUALAN PT NDM</span>
+    </div>
+    <div class="desk-controls">
+      <button class="btn-tool" id="audioToggle">🔊 Audio: Aktif</button>
+      <button class="btn-tool" id="teacherToggle">🎓 Mode Presentasi Guru</button>
+    </div>
+  </div>
+
+  <!-- Book Container -->
+  <div class="book-container" id="bookStage">
+
+    <!-- LEFT FACING PAGE (Theory, Law, & Annotations) -->
+    <div class="book-page left-page" id="leftPageContent">
+      <!-- Injected dynamically based on chapter -->
+    </div>
+
+    <!-- RIGHT FACING PAGE (Pop-Up Simulator & Experiments) -->
+    <div class="book-page right-page" id="rightPageContent">
+      <!-- Injected dynamically based on chapter -->
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="book-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeChapter(-1)">❮ Bab Sebelumnya</button>
+    <div class="chapter-indicator" id="chapterStatus">BAB 1 / 5</div>
+    <button class="nav-btn" id="nextBtn" onclick="changeChapter(1)">Bab Berikutnya ❯</button>
+  </div>
+
+  <script>
+    // Chapter Knowledge Base (Synthesized from PT NDM Sources & Arens Chapter 14)
+    const bookData = [
+      {
+        chapter: 1,
+        tag: "BAB 01 • TEKA-TEKI SALDO AUDIT",
+        title: "Paradoks Piutang & Teka-Teki Rp 2,85 Miliar",
+        theoryHtml: `
+          <p>Selamat datang di laboratorium audit KAP Drs. Inspera & Rekan. Saat memeriksa neraca per 31 Desember 2023 PT Nusantara Distribusi Medika (PT NDM), buku besar melaporkan Piutang Dagang sebesar <strong>Rp 5.840.000.000</strong>.</p>
+          <p>Namun setelah pengujian substantif menyeluruh, angka riil yang dapat diverifikasi hanya <strong>Rp 3.034.340.000</strong>. Lebih dari <span class="highlight">Rp 2,8 Miliar lenyap dari neraca!</span> Ke mana perginya angka tersebut?</p>
+          <div class="sticky-note">
+            Ingat prinsip Arens: "Auditor tidak mengaudit catatan di atas kertas, melainkan mengaudit substansi ekonomi dari barang dan kas riil."
+          </div>
+          <p>Sebagai auditor pemula, Anda harus bersikap skeptis. Kegagalan audit bukan disebabkan oleh salah hitung matematika dasar, melainkan karena mempercayai dokumen tanpa verifikasi arus barang dan kas.</p>
+        `,
+        popupTitle: "BRANKAS BUKTI & MISKONSEPSI AUDIT",
+        rightHtml: `
+          <div class="flap-card" onclick="toggleFlap(this)">
+            <div class="flap-question">
+              <span>❓ Miskonsepsi Siswa / Mahasiswa:</span>
+              <span>[Buka Flap ▾]</span>
+            </div>
+            <div class="flap-content">
+              <strong>Miskonsepsi:</strong> "Jika perusahaan memiliki Faktur Penjualan resmi dan faktur pajak yang ditandatangani, maka penjualan pasti sah dan diakui."
+              <br><br>
+              <strong>Fakta Audit Arens Chapter 14:</strong> SALAH BESAR! Faktur hanyalah secarik tagihan internal. Asersi <em>Occurrence</em> (Keterjadian) mensyaratkan adanya bukti serah terima fisik barang nyata (Surat Jalan/Bill of Lading) kepada pihak pembeli independen.
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #d5c8b5; padding:14px; border-radius:4px; margin-top:10px;">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--pencil-blue); margin-bottom:8px;">PETA PENURUNAN SALDO PIUTANG (AJP):</div>
+            <ul style="font-size:0.8rem; color:#4b5563; padding-left:18px; line-height:1.6;">
+              <li>Penjualan Prematur Jan 2024 (SI-9198): <strong>-Rp 3.774.000.000</strong></li>
+              <li>Penjualan Fiktif N95 (SI-9205): <strong>-Rp 277.500.000</strong></li>
+              <li>Kelebihan Tagih 40 botol (SI-9140): <strong>-Rp 6.660.000</strong></li>
+              <li>Pengiriman Belum Difakturkan (BOL-5455): <strong>+Rp 1.387.500.000</strong></li>
+            </ul>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--pencil-red); margin-top:8px; border-top:1px dashed #ccc; padding-top:6px;">
+              Dampak Bersih Koreksi Piutang: -Rp 2.850.660.000
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: 2,
+        tag: "BAB 02 • THREE-WAY MATCHING",
+        title: "Rig Alur Dokumen & 7 Tujuan Audit Transaksi",
+        theoryHtml: `
+          <p>Dalam Chapter 14 Arens, pengendalian transaksi penjualan bertumpu pada mekanisme <strong>Three-Way Match</strong> antara fungsi Penjualan, Gudang, dan Akuntansi Penagihan.</p>
+          <p>Ada 3 dokumen suci dalam siklus penjualan:</p>
+          <ol style="font-size:0.85rem; padding-left:20px; margin-bottom:12px; line-height:1.6;">
+            <li><strong>Sales Order (SO):</strong> Verifikasi pesanan dan otorisasi batas kredit.</li>
+            <li><strong>Bill of Lading (BOL):</strong> Bukti fisik pelepasan barang dari gudang.</li>
+            <li><strong>Sales Invoice (SI):</strong> Penagihan hak tagih dan pencatatan piutang.</li>
+          </ol>
+          <div class="sticky-note">
+            Arah Verifikasi Arens:<br>
+            • <em>Vouching</em> (Mundur: Jurnal ➔ Faktur ➔ BOL): Menguji Keterjadian (Cegah Fiktif).<br>
+            • <em>Tracing</em> (Maju: BOL ➔ Faktur ➔ Jurnal): Menguji Kelengkapan (Cegah Barang Tak Tercatat).
+          </div>
+        `,
+        popupTitle: "SIMULATOR KOMPARATOR ALUR 3 DOKUMEN",
+        rightHtml: `
+          <div class="selector-group">
+            <button class="btn-select active" onclick="loadMatchCase(0, this)">SI-9101 (Valid)</button>
+            <button class="btn-select" onclick="loadMatchCase(1, this)">BOL-5455 (Unbilled)</button>
+            <button class="btn-select" onclick="loadMatchCase(2, this)">SI-9198 (Cutoff)</button>
+            <button class="btn-select" onclick="loadMatchCase(3, this)">SI-9205 (Fiktif)</button>
+          </div>
+
+          <div class="match-display" id="matchBox">
+            <!-- Dynamic inject match -->
+          </div>
+        `
+      },
+      {
+        chapter: 3,
+        tag: "BAB 03 • INVESTIGASI FRAUD",
+        title: "Skema Lapping Kasir & Otorisasi Piutang Macet",
+        theoryHtml: `
+          <p>Pengujian penerimaan kas (<em>Cash Receipts</em>) mengevaluasi apakah kas yang diterima benar-benar disetorkan utuh dan tepat waktu ke bank (<em>intact deposit</em>).</p>
+          <p>Pada PT NDM, auditor menemukan skema manipulasi <strong>Lapping</strong> oleh kasir:</p>
+          <p style="font-size:0.85rem; background:#fff; padding:10px; border-left:3px solid var(--pencil-red);">
+            Giro dari <strong>Klinik Permata Bunda</strong> (Rp 85 Jt) diterima 18 Desember tetapi tidak disetorkan. Ketika kas tunai dari <strong>Klinik Harapan Baru</strong> masuk 19 Desember, kas fisik ditahan kasir, lalu giro tanggal 18 baru disetor tanggal 28 Desember untuk menutupi jejak.
+          </p>
+          <div class="sticky-note">
+            Kelemahan Otorisasi (WO-2023-088): Penghapusan piutang Rp 45 Jt Apotek Sehat Ceria diajukan staf tanpa tanda tangan Direksi. Tanpa otorisasi independen, kasir dapat menggelapkan kas lalu menghapus akun debitur!
+          </div>
+        `,
+        popupTitle: "PELACAK JEJAK WAKTU (TIMELINE) LAPPING",
+        rightHtml: `
+          <div style="background:#fff; border:1px solid #d5c8b5; padding:12px; border-radius:4px; font-size:0.8rem;">
+            <div style="font-weight:700; color:var(--pencil-red); margin-bottom:6px;">KRONOLOGI MANIPULASI KAS:</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="border-left:2px solid #3b82f6; padding-left:8px;">
+                <strong>18 Des 2023:</strong> Terima Bilyet Giro BG-4410 Rp 85 Jt (Permata Bunda). <span style="color:red;">[DITAHAN KASIR 10 HARI]</span>
+              </div>
+              <div style="border-left:2px solid #ef4444; padding-left:8px;">
+                <strong>19 Des 2023:</strong> Terima Kas Tunai Rp 85 Jt (Harapan Baru). <span style="color:red;">[KAS DIAMBIL KASIR]</span>
+              </div>
+              <div style="border-left:2px solid #10b981; padding-left:8px;">
+                <strong>28 Des 2023:</strong> Giro Permata Bunda baru disetor bank untuk menutup piutang Harapan Baru.
+              </div>
+            </div>
+          </div>
+
+          <div class="flap-card" style="margin-top:12px;" onclick="toggleFlap(this)">
+            <div class="flap-question">
+              <span>🛡️ Prosedur Audit Pendeteksi Lapping:</span>
+              <span>[Buka Solusi ▾]</span>
+            </div>
+            <div class="flap-content">
+              Gunakan <strong>Proof of Cash Receipts</strong> (Pembuktian Kas 4 Kolom) serta bandingkan secara harian nama pembayar pada <em>Prelisting Penerimaan Kas</em> dengan nama debitur yang tercatat pada <em>Deposit Slip Bank</em> yang divalidasi teller.
+            </div>
+          </div>
+        `
+      },
+      {
+        chapter: 4,
+        tag: "BAB 04 • ARENS RISK MODEL",
+        title: "Model Risiko Audit & Keseimbangan Jurnal Penyesuaian",
+        theoryHtml: `
+          <p>Chapter 14 dan 16 Arens menegaskan formula hubungan risiko audit:</p>
+          <div style="font-family:var(--mono-font); font-size:0.9rem; text-align:center; background:#fff; padding:8px; border:1px solid #d5c8b5; margin:10px 0;">
+            PDR = AAR / (IR × CR)
+          </div>
+          <p>Jika Inherent Risk (IR) tinggi karena risiko fraud, dan Control Risk (CR) tinggi akibat temuan kelemahan material PT NDM, maka Planned Detection Risk (PDR) menjadi <strong>SANGAT RENDAH</strong>.</p>
+          <div class="sticky-note">
+            PDR Rendah = Auditor TIDAK BOLEH santai! Bukti substantif terinci saldo (TDB) dan konfirmasi positif piutang harus diperluas hingga mendekati 100%.
+          </div>
+        `,
+        popupTitle: "KALKULATOR PDR & NERACA AJP 01 - 05",
+        rightHtml: `
+          <div style="background:#fff; border:1px solid #d5c8b5; padding:12px; border-radius:4px;">
+            <div class="slider-row">
+              <label style="display:flex; justify-content:space-between;"><span>Acceptable Audit Risk (AAR):</span><strong id="liveAAR">5%</strong></label>
+              <input type="range" min="1" max="10" value="5" oninput="updateRiskCalc()" id="inAAR">
+
+              <label style="display:flex; justify-content:space-between; margin-top:6px;"><span>Inherent Risk (IR):</span><strong id="liveIR">90%</strong></label>
+              <input type="range" min="20" max="100" value="90" oninput="updateRiskCalc()" id="inIR">
+
+              <label style="display:flex; justify-content:space-between; margin-top:6px;"><span>Control Risk (CR):</span><strong id="liveCR">85%</strong></label>
+              <input type="range" min="20" max="100" value="85" oninput="updateRiskCalc()" id="inCR">
+            </div>
+
+            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #ccc; display:flex; justify-content:space-between; font-weight:700;">
+              <span>Hasil Planned Detection Risk (PDR):</span>
+              <span id="livePDR" style="color:var(--pencil-red);">6.54% (LOW)</span>
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #d5c8b5; padding:10px; border-radius:4px; font-size:0.75rem; font-family:var(--mono-font); margin-top:8px;">
+            <strong>REKAPITULASI JURNAL PENYESUAIAN AUDIT (WPB-500):</strong>
+            <div style="display:flex; justify-content:space-between; margin-top:4px;">
+              <span>• Total Debet Penyesuaian</span><span>Rp 5.625.660.000</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>• Total Kredit Penyesuaian</span><span>Rp 5.625.660.000</span>
+            </div>
+            <div style="color:green; font-weight:700; margin-top:4px;">STATUS: BALANCED / SEIMBANG MUTLAK</div>
+          </div>
+        `
+      },
+      {
+        chapter: 5,
+        tag: "BAB 05 • EVALUASI AKHIR",
+        title: "Tantangan Lapangan: Ujian Sertifikasi Auditor",
+        theoryHtml: `
+          <p>Anda telah mempelajari teori transaksi Arens Chapter 14 dan bukti kertas kerja audit PT NDM. Sekarang saatnya membuktikan kompetensi Anda di hadapan Manajer Audit.</p>
+          <p>Selesaikan 3 skenario audit pada lembar sebelah kanan. Setiap keputusan audit yang Anda pilih akan langsung dinilai ke dalam rapor kompetensi teknis Anda.</p>
+          <div class="sticky-note">
+            Target Kelulusan: Dapatkan 3 Bintang ⭐⭐⭐ untuk memperoleh rekomendasi sebagai Senior Auditor Lapangan.
+          </div>
+        `,
+        popupTitle: "EVALUASI KASUS AUDIT (MINI-GAME)",
+        rightHtml: `
+          <div id="quizContainer">
+            <div id="q1Box">
+              <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">1. Barang dikirim 28 Des 2023 (FOB Shipping Point), tapi baru difakturkan 5 Jan 2024. Asersi apa yang dilanggar?</div>
+              <div class="quiz-option" onclick="answerQuiz(1, false, this)">A. Keterjadian (Occurrence)</div>
+              <div class="quiz-option" onclick="answerQuiz(1, true, this)">B. Kelengkapan (Completeness)</div>
+              <div class="quiz-option" onclick="answerQuiz(1, false, this)">C. Otorisasi (Authorization)</div>
+            </div>
+
+            <div id="q2Box" style="margin-top:14px;">
+              <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">2. Konfirmasi positif piutang Rp 250 Jt dibalas debitur: "Kami tidak pernah memesan barang ini." Apa tindakan auditor?</div>
+              <div class="quiz-option" onclick="answerQuiz(2, false, this)">A. Abaikan dan buat surat cadangan piutang macet</div>
+              <div class="quiz-option" onclick="answerQuiz(2, true, this)">B. Periksa BOL/Surat Jalan fisik; jika fiktif, eliminasi via AJP</div>
+              <div class="quiz-option" onclick="answerQuiz(2, false, this)">C. Mengirim ulang konfirmasi kedua bulan depan</div>
+            </div>
+
+            <div id="scoreBox" style="display:none; text-align:center; padding:16px; background:#fff; border:1px solid #10b981; border-radius:4px; margin-top:10px;">
+              <div style="font-size:1.1rem; font-weight:700; color:#065f46;" id="scoreStars">⭐⭐⭐</div>
+              <div style="font-size:0.85rem; font-weight:700; margin-top:4px;" id="scoreText">SKOR AUDIT: 100%</div>
+              <div style="font-size:0.75rem; color:#4b5563; margin-top:4px;">Kompetensi Verifikasi Transaksi Arens Terverifikasi Sempurna!</div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentChapter = 0;
+    let isAudioMuted = false;
+    let quizScore = 0;
+
+    // Cases for Chapter 2 3-Way Match
+    const matchCases = [
+      {
+        id: "SI-9101 (RS Prima Sehat)",
+        so: "SO-8801: Valid (Plafon Rp 2,5 M)",
+        bol: "BOL-5401: Valid (FOB Shipping Pt)",
+        si: "SI-9101: Valid Rp 1,2 Miliar",
+        verdict: "STATUS: LOLOS THREE-WAY MATCH (TRANSAKSI VALID)",
+        color: "#059669"
+      },
+      {
+        id: "BOL-5455 (RS Bhakti Husada)",
+        so: "SO-8862: Pesanan 50 Unit Bed",
+        bol: "BOL-5455: Fisik Terkirim 28/12/2023",
+        si: "TIDAK DITEMUKAN (Lupa difakturkan)",
+        verdict: "STATUS: PELANGGARAN KELENGKAPAN (BUTUH AJP 02)",
+        color: "#dc2626"
+      },
+      {
+        id: "SI-9198 (RS Citra Medika)",
+        so: "SO-8890: Kontrak Disetujui",
+        bol: "BOL-5502: Barang Dikirim 03/01/2024",
+        si: "SI-9198: Dicatat 31/12/2023",
+        verdict: "STATUS: PELANGGARAN CUTOFF / PREMATUR (BUTUH AJP 04)",
+        color: "#d97706"
+      },
+      {
+        id: "SI-9205 (PT Alkes Gemilang)",
+        so: "TIDAK ADA PURCHASE ORDER",
+        bol: "TIDAK ADA SURAT JALAN GUDANG",
+        si: "SI-9205: Dicatat 31/12/2023 Rp 250 Juta",
+        verdict: "STATUS: FRAUDULENT / PENJUALAN FIKTIF (BUTUH AJP 05)",
+        color: "#b91c1c"
+      }
+    ];
+
+    // Synthetic Web Audio API Sound (No CDNs)
+    function playPaperFlip() {
+      if (isAudioMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.15);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {
+        // Fallback silent
+      }
+    }
+
+    // Render Current Chapter
+    function renderBook() {
+      const data = bookData[currentChapter];
+      playPaperFlip();
+
+      // Left Page
+      document.getElementById('leftPageContent').innerHTML = `
+        <div class="chapter-tag">${data.tag}</div>
+        <h2>${data.title}</h2>
+        ${data.theoryHtml}
+      `;
+
+      // Right Page
+      document.getElementById('rightPageContent').innerHTML = `
+        <div class="popup-stage">
+          <div class="popup-banner">
+            <span>MODEL POP-UP TIGA DIMENSI</span>
+            <span>${data.popupTitle}</span>
+          </div>
+          ${data.rightHtml}
+        </div>
+      `;
+
+      // Update Nav
+      document.getElementById('chapterStatus').innerText = `BAB ${data.chapter} / 5`;
+      document.getElementById('prevBtn').disabled = currentChapter === 0;
+      document.getElementById('nextBtn').disabled = currentChapter === bookData.length - 1;
+
+      // Special initializations
+      if (currentChapter === 1) {
+        loadMatchCase(0);
+      } else if (currentChapter === 3) {
+        updateRiskCalc();
+      }
+    }
+
+    function changeChapter(step) {
+      currentChapter += step;
+      if (currentChapter < 0) currentChapter = 0;
+      if (currentChapter >= bookData.length) currentChapter = bookData.length - 1;
+      renderBook();
+    }
+
+    // Flap Interaction
+    function toggleFlap(element) {
+      element.classList.toggle('open');
+      playPaperFlip();
+    }
+
+    // Chapter 2 Matching Case Loader
+    function loadMatchCase(idx, btn) {
+      if (btn) {
+        document.querySelectorAll('.btn-select').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const c = matchCases[idx];
+      const box = document.getElementById('matchBox');
+      box.innerHTML = `
+        <div style="font-weight:700; margin-bottom:6px; color:#1f2937;">DOKUMEN SAMPEL: ${c.id}</div>
+        <div class="match-status-row"><span>1. Sales Order (SO):</span><span>${c.so}</span></div>
+        <div class="match-status-row"><span>2. Bill of Lading (BOL):</span><span>${c.bol}</span></div>
+        <div class="match-status-row"><span>3. Sales Invoice (SI):</span><span>${c.si}</span></div>
+        <div style="margin-top:8px; font-weight:700; color:${c.color};">${c.verdict}</div>
+      `;
+    }
+
+    // Chapter 4 Risk Engine
+    function updateRiskCalc() {
+      const aar = parseFloat(document.getElementById('inAAR').value) / 100;
+      const ir = parseFloat(document.getElementById('inIR').value) / 100;
+      const cr = parseFloat(document.getElementById('inCR').value) / 100;
+
+      document.getElementById('liveAAR').innerText = Math.round(aar * 100) + '%';
+      document.getElementById('liveIR').innerText = Math.round(ir * 100) + '%';
+      document.getElementById('liveCR').innerText = Math.round(cr * 100) + '%';
+
+      const pdr = (aar / (ir * cr)) * 100;
+      const pdrEl = document.getElementById('livePDR');
+      pdrEl.innerText = pdr.toFixed(2) + '% (LOW RISK TARGET)';
+    }
+
+    // Chapter 5 Quiz Logic
+    let q1Answered = false;
+    let q2Answered = false;
+
+    function answerQuiz(qNum, isCorrect, el) {
+      const parent = el.parentElement;
+      const options = parent.querySelectorAll('.quiz-option');
+      options.forEach(opt => opt.style.pointerEvents = 'none');
+
+      if (isCorrect) {
+        el.classList.add('correct');
+        quizScore += 50;
+      } else {
+        el.classList.add('wrong');
+      }
+
+      if (qNum === 1) q1Answered = true;
+      if (qNum === 2) q2Answered = true;
+
+      if (q1Answered && q2Answered) {
+        const scoreBox = document.getElementById('scoreBox');
+        scoreBox.style.display = 'block';
+        document.getElementById('scoreText').innerText = `SKOR AKHIR: ${quizScore}%`;
+        if (quizScore === 100) {
+          document.getElementById('scoreStars').innerText = '⭐⭐⭐ (LULUS SEMPURNA)';
+        } else if (quizScore >= 50) {
+          document.getElementById('scoreStars').innerText = '⭐⭐ (LULUS BERSYARAT)';
+        } else {
+          document.getElementById('scoreStars').innerText = '⭐ (PERLU REMEDIAL TEORI)';
+        }
+      }
+    }
+
+    // Audio & Teacher Mode Toggles
+    document.getElementById('audioToggle').addEventListener('click', function() {
+      isAudioMuted = !isAudioMuted;
+      this.innerText = isAudioMuted ? '🔇 Audio: Bisu' : '🔊 Audio: Aktif';
+    });
+
+    document.getElementById('teacherToggle').addEventListener('click', function() {
+      document.body.classList.toggle('teacher-active');
+      this.innerText = document.body.classList.contains('teacher-active') 
+        ? '📖 Kembali ke Mode Buku' 
+        : '🎓 Mode Presentasi Guru';
+    });
+
+    // Keyboard Arrow Keys Navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeChapter(1);
+      if (e.key === 'ArrowLeft') changeChapter(-1);
+    });
+
+    // Boot Book
+    renderBook();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Anatomi Audit Terpadu - PT NDM (Chapter 14 Arens)</title>
+  <style>
+    :root {
+      --bg-blueprint: #070b14;
+      --bg-panel: #0f1626;
+      --bg-card: #172136;
+      --bg-card-hover: #1e2b45;
+      --border-line: #273654;
+      --accent-cyan: #00e5ff;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #94a3b8;
+      --mono-font: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --sans-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-blueprint);
+      color: var(--text-main);
+      font-family: var(--sans-font);
+      line-height: 1.5;
+      padding: 20px;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.06) 0%, transparent 70%),
+        linear-gradient(rgba(39, 54, 84, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(39, 54, 84, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .engineering-frame {
+      max-width: 1440px;
+      margin: 0 auto;
+      border: 1px solid var(--border-line);
+      background: var(--bg-panel);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* Header Plate */
+    .header-plate {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: #0a0f1c;
+      border-bottom: 1px solid var(--border-line);
+      font-family: var(--mono-font);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .plate-left { display: flex; align-items: center; gap: 14px; }
+    .fig-tag {
+      background: var(--accent-cyan);
+      color: #000;
+      font-weight: 800;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 3px;
+      letter-spacing: 0.06em;
+    }
+
+    .title-spec h1 { font-size: 1.15rem; color: #fff; font-weight: 700; letter-spacing: 0.02em; }
+    .title-spec p { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .telemetry-readout { display: flex; gap: 20px; font-size: 0.78rem; }
+    .telemetry-item { text-align: right; }
+    .telemetry-label { color: var(--text-muted); font-size: 0.65rem; display: block; text-transform: uppercase; }
+    .telemetry-val { color: var(--accent-cyan); font-weight: 700; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: #0c1220;
+      border-bottom: 1px solid var(--border-line);
+      padding: 0 24px;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono-font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 14px 18px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.03); }
+    .tab-btn.active {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.05);
+    }
+
+    .tab-badge {
+      background: rgba(255,255,255,0.1);
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+    }
+
+    /* Tab Panes */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* TAB 1: 3-Way Match & Samples Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 680px;
+    }
+
+    .control-sidebar {
+      background: #0b111e;
+      border-right: 1px solid var(--border-line);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      font-family: var(--mono-font);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--accent-cyan);
+    }
+
+    .sample-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sample-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 11px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sample-item:hover { border-color: var(--accent-cyan); transform: translateX(3px); }
+    .sample-item.active {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.09);
+      box-shadow: inset 3px 0 0 var(--accent-cyan);
+    }
+
+    .sample-header { display: flex; justify-content: space-between; font-family: var(--mono-font); font-size: 0.78rem; margin-bottom: 3px; }
+    .sample-ref { font-weight: 700; color: #fff; }
+
+    .badge {
+      font-size: 0.62rem;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-valid { background: rgba(16, 185, 129, 0.18); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+    .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+    .sample-client { font-size: 0.85rem; color: var(--text-main); font-weight: 500; }
+    .sample-amount { font-family: var(--mono-font); font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Risk Calculator */
+    .calc-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 14px;
+      border-radius: 4px;
+    }
+    .calc-slider-group label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-family: var(--mono-font);
+      font-size: 0.72rem;
+      margin-bottom: 3px;
+    }
+    input[type=range] {
+      width: 100%;
+      height: 4px;
+      background: var(--border-line);
+      accent-color: var(--accent-cyan);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .pdr-result {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-line);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono-font);
+      font-size: 0.8rem;
+    }
+
+    /* Main Stage */
+    .main-stage {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: #0d1424;
+    }
+
+    .flow-rig, .finding-box, .ajp-box, .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      padding: 20px;
+      border-radius: 5px;
+    }
+
+    .pipeline-nodes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .pipeline-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 15px;
+      border-radius: 4px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .pipeline-node::after {
+      content: '➔';
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      z-index: 2;
+    }
+    .pipeline-node:last-child::after { display: none; }
+    .pipeline-node.passed { border-color: var(--accent-green); box-shadow: 0 0 12px rgba(16, 185, 129, 0.12); }
+    .pipeline-node.failed { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.08); box-shadow: 0 0 12px rgba(239, 68, 68, 0.18); }
+
+    .node-header { font-family: var(--mono-font); font-size: 0.72rem; color: var(--accent-cyan); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .node-title { font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 3px; }
+    .node-doc { font-family: var(--mono-font); font-size: 0.74rem; color: var(--text-muted); }
+
+    .finding-detail-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    .finding-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .meta-item { background: rgba(255, 255, 255, 0.02); padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 3px; }
+    .meta-label { color: var(--text-muted); font-size: 0.68rem; display: block; }
+    .meta-value { font-weight: 600; color: #fff; font-family: var(--mono-font); font-size: 0.78rem; }
+
+    .finding-narrative {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      line-height: 1.6;
+      border-left: 3px solid var(--accent-cyan);
+      padding-left: 14px;
+      margin-top: 8px;
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    .data-table th {
+      background: #090e1a;
+      color: var(--accent-cyan);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-line);
+      font-family: var(--mono-font);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    .data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(39, 54, 84, 0.5);
+      vertical-align: top;
+    }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .mono { font-family: var(--mono-font); }
+    .text-right { text-align: right; }
+
+    .ajp-none {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--accent-green);
+      font-family: var(--mono-font);
+      font-size: 0.82rem;
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px dashed rgba(16, 185, 129, 0.3);
+      border-radius: 4px;
+    }
+
+    /* TAB 2 & 3 Containers */
+    .full-stage { padding: 24px; background: #0d1424; display: flex; flex-direction: column; gap: 20px; }
+    .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .three-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    /* Lapping Timeline Diagram */
+    .lapping-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .lap-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 16px;
+      border-radius: 4px;
+      position: relative;
+    }
+    .lap-step.alert { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.06); }
+    .lap-date { font-family: var(--mono-font); font-size: 0.75rem; color: var(--accent-amber); font-weight: 700; margin-bottom: 6px; }
+    .lap-title { font-weight: 700; font-size: 0.92rem; color: #fff; margin-bottom: 6px; }
+    .lap-desc { font-size: 0.8rem; color: #cbd5e1; }
+
+    /* Class Transaction Pills */
+    .class-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 12px 14px;
+      border-radius: 4px;
+    }
+    .class-num { font-family: var(--mono-font); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 700; }
+    .class-name { font-weight: 600; font-size: 0.85rem; color: #fff; margin: 2px 0; }
+    .class-acc { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Master Summary Footer */
+    .ledger-summary-bar {
+      background: #080c16;
+      border-top: 1px solid var(--border-line);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono-font);
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .summary-metrics { display: flex; gap: 28px; flex-wrap: wrap; }
+    .metric-col span { display: block; }
+    .metric-col .metric-num { font-size: 0.98rem; font-weight: 700; color: #fff; }
+    .metric-col .metric-num.negative { color: var(--accent-red); }
+    .metric-col .metric-num.positive { color: var(--accent-green); }
+
+    @media (max-width: 1080px) {
+      .dashboard-grid, .finding-detail-grid, .two-col-grid { grid-template-columns: 1fr; }
+      .pipeline-nodes, .lapping-flow, .three-col-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .pipeline-nodes, .lapping-flow, .three-col-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="engineering-frame">
+    <!-- Header Plate -->
+    <header class="header-plate">
+      <div class="plate-left">
+        <span class="fig-tag">RIG 14-NDM</span>
+        <div class="title-spec">
+          <h1>ANATOMI SIKLUS PENJUALAN & PENAGIHAN (PT NUSANTARA DISTRIBUSI MEDIKA)</h1>
+          <p>KERANGKA KERJA: ARENS, ELDER, & BEASLEY (18TH ED) CHAPTER 14 • AUDIT TAHUN BUKU 2023</p>
+        </div>
+      </div>
+      <div class="telemetry-readout">
+        <div class="telemetry-item">
+          <span class="telemetry-label">KAP AUDITOR</span>
+          <span class="telemetry-val">Drs. Inspera & Rekan</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">PIUTANG TERAUDIT</span>
+          <span class="telemetry-val" style="color: var(--accent-amber);">Rp 3.034.340.000</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">CR / IR STATE</span>
+          <span class="telemetry-val" style="color: var(--accent-red);">HIGH / HIGH</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-samples', this)">
+        <span>01. RIG 3-WAY MATCH & SAMPEL AUDIT</span>
+        <span class="tab-badge">7 Sampel</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-matrix', this)">
+        <span>02. MATRIKS ASERSI, TOC & STOT (TABEL 14-2)</span>
+        <span class="tab-badge">6 Tujuan</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-fraud', this)">
+        <span>03. INVESTIGASI LAPPING, WRITE-OFF & REKAP AJP</span>
+        <span class="tab-badge" style="color: var(--accent-red);">WPB-500</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: RIG 3-WAY MATCH & 7 SAMPEL TRANSAKSI -->
+    <div id="tab-samples" class="tab-pane active">
+      <div class="dashboard-grid">
+        <!-- Left Sidebar -->
+        <aside class="control-sidebar">
+          <div>
+            <div class="section-title">7 Sampel Audit Des 2023 (WPB-400)</div>
+            <div class="sample-list" id="sampleList"></div>
+          </div>
+
+          <!-- Audit Risk Formula Rig -->
+          <div class="calc-box">
+            <div class="section-title">Simulator Risiko Audit (Arens)</div>
+            <div style="font-family: var(--mono-font); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 8px;">
+              Formula: PDR = AAR / (IR × CR)
+            </div>
+            <div class="calc-slider-group">
+              <label><span>Acceptable Audit Risk (AAR)</span><span id="aarVal">5%</span></label>
+              <input type="range" id="aarRange" min="1" max="10" value="5" step="1">
+              
+              <label><span>Inherent Risk (IR)</span><span id="irVal">90%</span></label>
+              <input type="range" id="irRange" min="20" max="100" value="90" step="5">
+
+              <label><span>Control Risk (CR)</span><span id="crVal">85%</span></label>
+              <input type="range" id="crRange" min="20" max="100" value="85" step="5">
+            </div>
+            <div class="pdr-result">
+              <span>Planned Detection Risk:</span>
+              <span id="pdrVal" style="color: var(--accent-red); font-weight: 700;">6.54%</span>
+            </div>
+            <div id="pdrCategory" style="font-size: 0.68rem; color: var(--accent-amber); margin-top: 5px; font-family: var(--mono-font);">
+              LEVEL: SANGAT RENDAH (Perluasan Konfirmasi 100% & TDB)
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Stage -->
+        <main class="main-stage">
+          <!-- Mechanical Three-Way Match Pipeline -->
+          <div class="flow-rig">
+            <div class="section-title">Rig Verifikasi Tiga Arah (Three-Way Match) & Siklus Dokumen</div>
+            <div class="pipeline-nodes">
+              <div class="pipeline-node" id="nodeSO">
+                <div class="node-header"><span>TAHAP 01</span><span id="tagSO">VERIFIKASI</span></div>
+                <div class="node-title">Sales Order (SO)</div>
+                <div class="node-doc" id="docSO">Ref: -</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;" id="descSO">Persetujuan Limit Kredit</div>
+              </div>
+
+              <div class="pipeline-node" id="nodeBOL">
+                <div class="node-header"><span>TAHAP 02</span><span id="tagBOL">GUDANG</span></div>
+                <div class="node-title">Bill of Lading (BOL)</div>
+                <div class="node-doc" id="docBOL">Ref: -</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;" id="descBOL">Fisik Pengiriman Barang</div>
+              </div>
+
+              <div class="pipeline-node" id="nodeSI">
+                <div class="node-header"><span>TAHAP 03</span><span id="tagSI">PENAGIHAN</span></div>
+                <div class="node-title">Faktur Penjualan (SI)</div>
+                <div class="node-doc" id="docSI">Ref: -</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;" id="descSI">Billing & e-Faktur PPN 11%</div>
+              </div>
+
+              <div class="pipeline-node" id="nodeLedger">
+                <div class="node-header"><span>TAHAP 04</span><span id="tagLedger">PEMBUKUAN</span></div>
+                <div class="node-title">Posting Buku Besar</div>
+                <div class="node-doc" id="docLedger">Akun 4100 / 1120</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;" id="descLedger">Pengakuan Pendapatan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detail Investigation and Adjustment Table -->
+          <div class="finding-detail-grid">
+            <div class="finding-box">
+              <div class="section-title">Analisis Asersi & Pelanggaran Audit</div>
+              <div class="finding-meta">
+                <div class="meta-item">
+                  <span class="meta-label">Asersi Utama Teruji</span>
+                  <span class="meta-value" id="resAsersi">-</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">TOC (Pengendalian Kunci)</span>
+                  <span class="meta-value" id="resTOC">-</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Status STOT (Substantif)</span>
+                  <span class="meta-value" id="resSTOT">-</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Konfirmasi Eksternal</span>
+                  <span class="meta-value" id="resKonfirmasi">-</span>
+                </div>
+              </div>
+              <div class="section-title" style="margin-top: 8px;">Ulasan Prosedur Audit & Bukti Fisik</div>
+              <div class="finding-narrative" id="narrativeText"></div>
+            </div>
+
+            <div class="ajp-box">
+              <div class="section-title">Usulan Jurnal Penyesuaian Audit (WPB-500)</div>
+              <div id="ajpContainer"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- TAB 2: MATRIKS PENGENDALIAN & 5 KELAS TRANSAKSI -->
+    <div id="tab-matrix" class="tab-pane">
+      <div class="full-stage">
+        <div class="panel-card">
+          <div class="section-title">Anatomi 5 Kelas Transaksi Siklus Penjualan & Penagihan (Arens Ch. 14)</div>
+          <div class="three-col-grid" style="grid-template-columns: repeat(5, 1fr);">
+            <div class="class-card">
+              <div class="class-num">KELAS 01</div>
+              <div class="class-name">Penjualan (Sales)</div>
+              <div class="class-acc">Akun: Piutang Dagang (1120) & Penjualan (4100)</div>
+            </div>
+            <div class="class-card">
+              <div class="class-num">KELAS 02</div>
+              <div class="class-name">Penerimaan Kas</div>
+              <div class="class-acc">Akun: Kas di Bank & Piutang Dagang (1120)</div>
+            </div>
+            <div class="class-card">
+              <div class="class-num">KELAS 03</div>
+              <div class="class-name">Retur & Pengurangan</div>
+              <div class="class-acc">Akun: Retur Penjualan & Piutang Dagang</div>
+            </div>
+            <div class="class-card">
+              <div class="class-num">KELAS 04</div>
+              <div class="class-name">Penghapusan Piutang</div>
+              <div class="class-acc">Akun: Cadangan Kerugian Piutang & Piutang</div>
+            </div>
+            <div class="class-card">
+              <div class="class-num">KELAS 05</div>
+              <div class="class-name">Estimasi Piutang Tak Tertagih</div>
+              <div class="class-acc">Akun: Beban Kerugian Piutang & Cadangan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-title">Matriks Tujuan Audit Terkait Transaksi, TOC, STOT & Status PT NDM (Tabel 14-2 Arens)</div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Asersi & Tujuan Audit</th>
+                  <th style="width: 20%;">Pengendalian Kunci Klien</th>
+                  <th style="width: 20%;">Test of Controls (TOC)</th>
+                  <th style="width: 22%;">Substantive Test (STOT)</th>
+                  <th style="width: 20%;">Status Kepatuhan PT NDM</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: INVESTIGASI LAPPING, WRITE-OFF & REKAP AJP -->
+    <div id="tab-fraud" class="tab-pane">
+      <div class="full-stage">
+        <div class="two-col-grid">
+          <!-- Lapping Investigation -->
+          <div class="panel-card">
+            <div class="section-title">Investigasi Skema Fraud Lapping Kasir (Penerimaan Kas)</div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+              Pelanggaran prinsip <em>intact deposit</em> (setoran utuh harian) oleh kasir yang menunda pencatatan pelunasan piutang pelanggan pertama dan menutupinya dengan kas pelanggan berikutnya. Dieskalasi ke <strong>Komite Audit</strong>.
+            </p>
+            <div class="lapping-flow">
+              <div class="lap-step">
+                <div class="lap-date">18 DESEMBER 2023 • CR-1288</div>
+                <div class="lap-title">Klinik Permata Bunda</div>
+                <div class="lap-desc">Kasir menerima Bilyet Giro Mandiri <strong>BG-4410</strong> senilai <strong>Rp 85.000.000</strong>. Giro tidak disetor ke bank melainkan ditahan selama 10 hari.</div>
+              </div>
+              <div class="lap-step alert">
+                <div class="lap-date" style="color: var(--accent-red);">19 DESEMBER 2023 • CR-1289</div>
+                <div class="lap-title">Klinik Harapan Baru</div>
+                <div class="lap-desc">Diterima <strong>kas tunai Rp 85.000.000</strong>. Uang tunai disalahgunakan/ditahan oleh kasir untuk kepentingan pribadi.</div>
+              </div>
+              <div class="lap-step">
+                <div class="lap-date" style="color: var(--accent-cyan);">28 DESEMBER 2023 • COVER-UP</div>
+                <div class="lap-title">Penyetoran Silang Bank</div>
+                <div class="lap-desc">Giro BG-4410 milik Klinik Permata Bunda disetorkan ke bank untuk menutup saldo piutang Klinik Harapan Baru. Wajib dilakukan <em>Proof of Cash</em> 4 kolom.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Write-off & Ledger Impact -->
+          <div class="panel-card">
+            <div class="section-title">Temuan Penghapusan Piutang (Write-Off) & Dampak Saldo Teraudit</div>
+            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid var(--accent-amber); padding: 12px; border-radius: 4px; margin-bottom: 16px;">
+              <div style="font-family: var(--mono-font); font-size: 0.78rem; font-weight: 700; color: var(--accent-amber);">
+                ⚠ DEFISIENSI OTORISASI WRITE-OFF: FORMULIR WO-2023-088 (Rp 45.000.000)
+              </div>
+              <p style="font-size: 0.8rem; color: #e2e8f0; margin-top: 4px;">
+                Penghapusan piutang <strong>Apotek Sehat Ceria</strong> sebesar Rp 45.000.000 diajukan staf akuntansi namun <strong>kolom persetujuan Direksi kosong</strong>. Melanggar kontrol kunci Arens Ch. 14 untuk mencegah penyembunyian pencurian kas.
+              </p>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Akun Utama Buku Besar</th>
+                  <th class="text-right">Dampak Koreksi AJP</th>
+                  <th>Keterangan Saldo Teraudit (WPB-100)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">4100 • Penjualan Barang Dagang</td>
+                  <td class="mono text-right" style="color: var(--accent-red);">-Rp 2.586.000.000</td>
+                  <td>Dr. Rp 3.836 Jt / Cr. Rp 1.250 Jt</td>
+                </tr>
+                <tr>
+                  <td class="mono">1120 • Piutang Dagang</td>
+                  <td class="mono text-right" style="color: var(--accent-red);">-Rp 2.850.660.000</td>
+                  <td>Turun dari Rp 5,84 M menjadi <strong>Rp 3.034.340.000</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono">2120 • Utang PPN Keluaran (11%)</td>
+                  <td class="mono text-right" style="color: var(--accent-red);">-Rp 264.660.000</td>
+                  <td>Dr. Rp 402,16 Jt / Cr. Rp 137,50 Jt</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complete AJP 01 - 05 Summary Table -->
+        <div class="panel-card">
+          <div class="section-title">Rekapitulasi Lengkap Usulan Jurnal Penyesuaian Audit (AJP 01 s.d. AJP 05 - WPB-500)</div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No. AJP</th>
+                  <th>Kode</th>
+                  <th>Nama Akun Buku Besar</th>
+                  <th>Posisi</th>
+                  <th class="text-right">Jumlah (Rp)</th>
+                  <th>Justifikasi Audit</th>
+                </tr>
+              </thead>
+              <tbody id="fullAjpBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Summary Footer -->
+    <footer class="ledger-summary-bar">
+      <div>
+        <span style="color: var(--text-muted);">STATUS KERTAS KERJA:</span>
+        <span style="color: var(--accent-cyan); font-weight: 700; margin-left: 6px;">INDEX WPB-100 / WPB-400 / WPB-500</span>
+      </div>
+      <div class="summary-metrics">
+        <div class="metric-col">
+          <span style="color: var(--text-muted); font-size: 0.68rem;">KOREKSI PENJUALAN (4100)</span>
+          <span class="metric-num negative">-Rp 2.586.000.000</span>
+        </div>
+        <div class="metric-col">
+          <span style="color: var(--text-muted); font-size: 0.68rem;">KOREKSI PIUTANG (1120)</span>
+          <span class="metric-num negative">-Rp 2.850.660.000</span>
+        </div>
+        <div class="metric-col">
+          <span style="color: var(--text-muted); font-size: 0.68rem;">KOREKSI PPN KELUARAN (2120)</span>
+          <span class="metric-num negative">-Rp 264.660.000</span>
+        </div>
+        <div class="metric-col">
+          <span style="color: var(--text-muted); font-size: 0.68rem;">TOTAL BALANCE AJP (DR/CR)</span>
+          <span class="metric-num positive">Rp 5.625.660.000</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. 7 Audit Samples Dataset
+    const auditSamples = [
+      {
+        id: 'SI-9101',
+        client: 'RS Prima Sehat',
+        amount: 'Rp 1.200.000.000 (DPP)',
+        badge: 'VALID',
+        badgeType: 'badge-valid',
+        so: { ref: 'SO-8801', status: 'pass', desc: 'Disetujui (Plafon Rp 2,5 M)' },
+        bol: { ref: 'BOL-5401', status: 'pass', desc: 'FOB Ship Pt (TTD Lengkap)' },
+        si: { ref: 'SI-9101', status: 'pass', desc: 'Tagihan Rp 1,332 M (inc. PPN)' },
+        gl: { ref: 'GL-POSTED', status: 'pass', desc: 'Lunas Bank Mandiri (20/12)' },
+        asersi: 'Keterjadian & Akurasi',
+        toc: 'Efektif (3-Way Match Sesuai)',
+        stot: 'Tervalidasi Dokumen & Pelunasan',
+        konfirmasi: 'Sesuai / Lunas Penuh',
+        narrative: 'Transaksi penjualan berjalan sesuai SOP. Dokumen tiga arah (SO-8801, BOL-5401, SI-9101 & e-Faktur Pajak) lengkap dan terotorisasi. Tagihan sebesar Rp 1.332.000.000 (termasuk PPN 11%) telah dilunasi utuh via transfer Bank Mandiri pada 20 Desember 2023.',
+        ajp: null
+      },
+      {
+        id: 'SI-9122',
+        client: 'PT Medika Farma',
+        amount: 'Rp 400.000.000',
+        badge: 'TOC BREACH',
+        badgeType: 'badge-warn',
+        so: { ref: 'SO-OVER', status: 'fail', desc: 'Pagu Kredit Dilangkahi Staf' },
+        bol: { ref: 'BOL-5420', status: 'pass', desc: 'Barang Fisik Terkirim' },
+        si: { ref: 'SI-9122', status: 'pass', desc: 'Faktur Terbit Normal' },
+        gl: { ref: 'GL-AR-75D', status: 'fail', desc: 'Menunggak 75 Hari' },
+        asersi: 'Otorisasi & Nilai Realisasi Bersih',
+        toc: 'Penyimpangan Pengendalian Kredit',
+        stot: 'Pengiriman Fisik Nyata',
+        konfirmasi: 'Saldo Diakui Debitur',
+        narrative: 'Barang terkirim dan faktur terbit, namun staf administrasi penjualan melangkahi blokir sistem pagu kredit yang sudah terlampaui tanpa otorisasi manajemen. Akibatnya piutang menunggak 75 hari dan meningkatkan risiko kolektibilitas.',
+        ajp: null
+      },
+      {
+        id: 'SI-9140',
+        client: 'Apotek Sejahtera Mandiri',
+        amount: 'Rp 36.000.000',
+        badge: 'OVERBILLING',
+        badgeType: 'badge-danger',
+        so: { ref: 'SO-8830', status: 'pass', desc: 'Pesanan 200 Unit Sirup' },
+        bol: { ref: 'BOL-5438', status: 'pass', desc: 'Fisik Kirim: 200 Unit' },
+        si: { ref: 'SI-9140', status: 'fail', desc: 'Tertagih Salah: 240 Unit' },
+        gl: { ref: 'GL-ERR', status: 'fail', desc: 'Overstatement Rp 6 Juta' },
+        asersi: 'Akurasi (Accuracy)',
+        toc: 'Verifikasi Internal Billing Gagal',
+        stot: 'Overbilling 40 Unit × Rp 150rb',
+        konfirmasi: 'Selisih Kuantitas Dikonfirmasi',
+        narrative: 'Terjadi ketidaksesuaian kuantitas (discrepancy): surat jalan (BOL) mencatat pengiriman 200 unit sirup, tetapi faktur SI-9140 diterbitkan untuk 240 unit. Selisih 40 unit × Rp 150.000 = Rp 6.000.000 (belum termasuk PPN 11% Rp 660.000).',
+        ajp: {
+          code: 'AJP 01',
+          memo: 'Koreksi kelebihan tagih (overbilling) 40 unit pada Faktur SI-9140.',
+          rows: [
+            { code: '4100', name: 'Penjualan Barang Dagang', dr: '6.000.000', cr: '-' },
+            { code: '2120', name: 'Utang PPN Keluaran (11%)', dr: '660.000', cr: '-' },
+            { code: '1120', name: 'Piutang Dagang (Apotek Sejahtera)', dr: '-', cr: '6.660.000' }
+          ]
+        }
+      },
+      {
+        id: 'BOL-5455',
+        client: 'RS Bhakti Husada',
+        amount: 'Rp 1.250.000.000',
+        badge: 'UNBILLED',
+        badgeType: 'badge-danger',
+        so: { ref: 'SO-8862', status: 'pass', desc: 'Pesanan 50 Unit Bed Pasien' },
+        bol: { ref: 'BOL-5455', status: 'pass', desc: 'Terkirim (FOB Shipping Point)' },
+        si: { ref: 'NIHIL', status: 'fail', desc: 'Lalai Difakturkan Billing' },
+        gl: { ref: 'UNPOSTED', status: 'fail', desc: 'Understatement Penjualan' },
+        asersi: 'Kelengkapan (Completeness)',
+        toc: 'Pertanggungjawaban BOL Urut Gagal',
+        stot: 'Tracing BOL ke Jurnal Gagal',
+        konfirmasi: 'Barang Diterima RS Bhakti Husada',
+        narrative: 'Fisik 50 unit bed pasien telah dikirim dengan syarat FOB Shipping Point sebelum tutup tahun, namun bagian billing lalai menerbitkan faktur penjualan hingga 31 Desember 2023. Penjualan dan piutang tersaji terlalu rendah (understatement).',
+        ajp: {
+          code: 'AJP 02',
+          memo: 'Mengakui penyerahan 50 unit bed pasien BOL-5455 yang belum difakturkan.',
+          rows: [
+            { code: '1120', name: 'Piutang Dagang (RS Bhakti Husada)', dr: '1.387.500.000', cr: '-' },
+            { code: '4100', name: 'Penjualan Barang Dagang', dr: '-', cr: '1.250.000.000' },
+            { code: '2120', name: 'Utang PPN Keluaran (11%)', dr: '-', cr: '137.500.000' }
+          ]
+        }
+      },
+      {
+        id: 'SI-9175',
+        client: 'PT Sarana Logistik',
+        amount: 'Rp 180.000.000',
+        badge: 'MISCLASS',
+        badgeType: 'badge-warn',
+        so: { ref: 'DOK-ASET', status: 'pass', desc: 'Pelepasan Truk Bekas' },
+        bol: { ref: 'BAST-TRUK', status: 'pass', desc: 'Serah Terima Truk Operasional' },
+        si: { ref: 'SI-9175', status: 'fail', desc: 'Diposting ke Akun Dagang' },
+        gl: { ref: 'GL-4100', status: 'fail', desc: 'Salah Klasifikasi Pendapatan' },
+        asersi: 'Klasifikasi (Classification)',
+        toc: 'Penelaahan Bagan Akun Lemah',
+        stot: 'Transaksi Non-Rutin Masuk Dagang',
+        konfirmasi: 'Sesuai (Pelepasan Aset Tetap)',
+        narrative: 'Transaksi pelepasan aset tetap berupa truk operasional bekas dicatat secara keliru sebagai Penjualan Barang Dagang (4100) dan Piutang Dagang (1120), sehingga mendistorsi pendapatan operasional utama perusahaan.',
+        ajp: {
+          code: 'AJP 03',
+          memo: 'Reklasifikasi penjualan truk operasional bekas dari akun dagang reguler.',
+          rows: [
+            { code: '4100', name: 'Penjualan Barang Dagang', dr: '180.000.000', cr: '-' },
+            { code: '1120', name: 'Piutang Dagang (PT Sarana Logistik)', dr: '-', cr: '180.000.000' }
+          ]
+        }
+      },
+      {
+        id: 'SI-9198',
+        client: 'RS Citra Medika',
+        amount: 'Rp 3.400.000.000',
+        badge: 'CUTOFF',
+        badgeType: 'badge-danger',
+        so: { ref: 'SO-8890', status: 'pass', desc: 'Pesanan RS Citra Medika' },
+        bol: { ref: 'BOL-5502', status: 'fail', desc: 'Baru Dikirim: 03/01/2024' },
+        si: { ref: 'SI-9198', status: 'fail', desc: 'Dicatat Prematur: 31/12/2023' },
+        gl: { ref: 'GL-CUTOFF', status: 'fail', desc: 'Salah Saji Pisah Batas Rp 3,4 M' },
+        asersi: 'Pisah Batas (Timing / Cutoff)',
+        toc: 'Prosedur Penagihan Harian Gagal',
+        stot: 'Uji Pisah Batas ±5 Hari Gagal',
+        konfirmasi: 'Barang Diterima Jan 2024',
+        narrative: 'Faktur penjualan dicatat per 31 Desember 2023, padahal barang baru keluar gudang dan dikirim berdasarkan BOL-5502 pada tanggal 03 Januari 2024. Terjadi pengakuan pendapatan prematur lintas periode sebesar Rp 3,4 Miliar.',
+        ajp: {
+          code: 'AJP 04',
+          memo: 'Membatalkan penjualan prematur Faktur SI-9198 (barang dikirim 03/01/2024).',
+          rows: [
+            { code: '4100', name: 'Penjualan Barang Dagang', dr: '3.400.000.000', cr: '-' },
+            { code: '2120', name: 'Utang PPN Keluaran (11%)', dr: '374.000.000', cr: '-' },
+            { code: '1120', name: 'Piutang Dagang (RS Citra Medika)', dr: '-', cr: '3.774.000.000' }
+          ]
+        }
+      },
+      {
+        id: 'SI-9205',
+        client: 'PT Alkes Gemilang Mandiri',
+        amount: 'Rp 250.000.000',
+        badge: 'FRAUD / FIKTIF',
+        badgeType: 'badge-danger',
+        so: { ref: 'NIHIL', status: 'fail', desc: 'Tanpa Sales Order / PO' },
+        bol: { ref: 'NIHIL', status: 'fail', desc: 'Tanpa Fisik Pengiriman' },
+        si: { ref: 'SI-9205', status: 'fail', desc: 'Terbit Sepihak 31/12/2023' },
+        gl: { ref: 'GL-FRAUD', status: 'fail', desc: 'Fraudulent Financial Reporting' },
+        asersi: 'Keterjadian (Occurrence)',
+        toc: 'Defisiensi Berat / Override',
+        stot: 'Vouching Tanpa Bukti Pendukung',
+        konfirmasi: 'DISANGKAL DIRUT (No. 104/AUD-CONF)',
+        narrative: 'Faktur masker N95 diterbitkan pada 31 Desember 2023 tanpa SO dan BOL. Melalui surat konfirmasi positif no. 104/AUD-CONF/XII/2023, Direktur Utama PT Alkes Gemilang Mandiri menyangkal tegas dan menyatakan tidak pernah memesan maupun menerima barang.',
+        ajp: {
+          code: 'AJP 05',
+          memo: 'Mengeliminasi total penjualan fiktif masker N95 akhir tahun.',
+          rows: [
+            { code: '4100', name: 'Penjualan Barang Dagang', dr: '250.000.000', cr: '-' },
+            { code: '2120', name: 'Utang PPN Keluaran (11%)', dr: '27.500.000', cr: '-' },
+            { code: '1120', name: 'Piutang Dagang (PT Alkes Gemilang)', dr: '-', cr: '277.500.000' }
+          ]
+        }
+      }
+    ];
+
+    // 2. Matrix Table Data (Tabel 14-2 Arens)
+    const matrixData = [
+      {
+        asersi: '<strong>Keterjadian (Occurrence)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Penjualan tercatat adalah untuk pengiriman nyata kepada pelanggan non-fiktif.</span>',
+        kontrol: 'Faktur penjualan hanya diterbitkan bila didukung Sales Order disetujui dan Bill of Lading valid.',
+        toc: 'Periksa sampel faktur penjualan terhadap kelengkapan tanda terima BOL dan SO.',
+        stot: '<strong>Vouching:</strong> Telusuri mundur dari jurnal penjualan ke faktur, BOL, dan SO.',
+        status: '<span class="badge badge-danger">GAGAL / DEFISIENSI BERAT</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Transaksi fiktif akhir tahun (SI-9205) tanpa fisik pengiriman.</span>'
+      },
+      {
+        asersi: '<strong>Kelengkapan (Completeness)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Semua transaksi pengiriman yang terjadi telah dicatat.</span>',
+        kontrol: 'Dokumen pengiriman (BOL) bernomor urut tercetak (prenumbered) dan dipertanggungjawabkan periodik.',
+        toc: 'Periksa urutan numerik formulir BOL dan telusuri nomor yang belum difakturkan.',
+        stot: '<strong>Tracing:</strong> Ambil sampel BOL dari gudang, telusuri maju ke faktur dan jurnal penjualan.',
+        status: '<span class="badge badge-danger">GAGAL</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Pengiriman BOL-5455 senilai Rp 1,25 Miliar lupa difakturkan (unbilled).</span>'
+      },
+      {
+        asersi: '<strong>Akurasi (Accuracy)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Jumlah barang dikirim ditagih sesuai kuantitas fisik & daftar harga resmi.</span>',
+        kontrol: 'Three-way matching otomatis di ERP dan penggunaan master price list terotorisasi.',
+        toc: 'Uji kontrol aplikasi TI atas otorisasi perubahan harga dan verifikasi paraf billing.',
+        stot: '<strong>Recalculation:</strong> Hitung ulang perkalian kuantitas × harga satuan dan bandingkan ke master harga.',
+        status: '<span class="badge badge-danger">GAGAL</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Salah hitung (overbilling) 40 unit pada Faktur SI-9140 (selisih Rp 6 Juta).</span>'
+      },
+      {
+        asersi: '<strong>Pisah Batas (Timing/Cutoff)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Penjualan dicatat pada tanggal penyerahan hak yang tepat.</span>',
+        kontrol: 'SOP mewajibkan penagihan harian segera setelah pengiriman barang.',
+        toc: 'Bandingkan tanggal dokumen pengiriman (BOL) dengan tanggal pencatatan jurnal penjualan.',
+        stot: '<strong>Uji Pisah Batas:</strong> Telusuri transaksi pengiriman 5 hari sebelum dan sesudah 31 Desember 2023.',
+        status: '<span class="badge badge-danger">GAGAL</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Faktur SI-9198 dicatat 31/12/2023, padahal barang baru dikirim 03/01/2024.</span>'
+      },
+      {
+        asersi: '<strong>Klasifikasi (Classification)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Transaksi penjualan diklasifikasikan ke akun buku besar yang benar.</span>',
+        kontrol: 'Penggunaan bagan akun baku (Chart of Accounts) dan verifikasi internal penelaah akuntansi.',
+        toc: 'Periksa sampel faktur untuk melihat kesesuaian kode akun debit dan kredit.',
+        stot: 'Periksa dokumen pendukung untuk transaksi non-rutin (penjualan aset vs dagang).',
+        status: '<span class="badge badge-warn">GAGAL</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Penjualan truk operasional bekas (SI-9175) diakui ke Penjualan Dagang (4100).</span>'
+      },
+      {
+        asersi: '<strong>Pemindahbukuan (Posting)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Transaksi penjualan masuk ke buku pembantu dan buku besar dengan benar.</span>',
+        kontrol: 'Rekonsiliasi bulanan antara buku pembantu piutang (AR subledger) dan buku besar (GL).',
+        toc: 'Periksa bukti tanda tangan/paraf atas rekonsiliasi bulanan buku pembantu ke buku besar.',
+        stot: 'Uji akurasi klerikal (footing & cross-footing) jurnal penjualan dan telusuri ke buku pembantu.',
+        status: '<span class="badge badge-warn">PERLU PENYESUAIAN</span><br><span style="font-size:0.75rem;display:block;margin-top:4px;">Buku pembantu piutang mengandung saldo salah saji material dari faktur bermasalah.</span>'
+      }
+    ];
+
+    // 3. Full AJP Table Data
+    const fullAjpData = [
+      { no: 'AJP 01', code: '4100<br>2120<br>1120', acc: 'Penjualan Barang Dagang<br>Utang PPN Keluaran (11%)<br>Piutang Dagang (Apotek Sejahtera)', pos: 'Dr.<br>Dr.<br>Cr.', amt: '6.000.000<br>660.000<br>6.660.000', desc: 'Mengoreksi kelebihan tagih (overbilling) 40 botol pada Faktur SI-9140 (Faktur 240 unit vs Surat Jalan 200 unit).' },
+      { no: 'AJP 02', code: '1120<br>4100<br>2120', acc: 'Piutang Dagang (RS Bhakti Husada)<br>Penjualan Barang Dagang<br>Utang PPN Keluaran (11%)', pos: 'Dr.<br>Cr.<br>Cr.', amt: '1.387.500.000<br>1.250.000.000<br>137.500.000', desc: 'Mengakui penyerahan 50 unit bed pasien berdasarkan BOL-5455 (FOB Shipping Point) yang belum difakturkan (unbilled).' },
+      { no: 'AJP 03', code: '4100<br>1120', acc: 'Penjualan Barang Dagang<br>Piutang Dagang (PT Sarana Logistik)', pos: 'Dr.<br>Cr.', amt: '180.000.000<br>180.000.000', desc: 'Mereklasifikasi penjualan truk operasional bekas dari akun pendapatan barang dagang dan piutang dagang reguler.' },
+      { no: 'AJP 04', code: '4100<br>2120<br>1120', acc: 'Penjualan Barang Dagang<br>Utang PPN Keluaran (11%)<br>Piutang Dagang (RS Citra Medika)', pos: 'Dr.<br>Dr.<br>Cr.', amt: '3.400.000.000<br>374.000.000<br>3.774.000.000', desc: 'Membatalkan penjualan prematur Faktur SI-9198 yang dicatat 31/12/2023 padahal barang baru dikirim 03/01/2024.' },
+      { no: 'AJP 05', code: '4100<br>2120<br>1120', acc: 'Penjualan Barang Dagang<br>Utang PPN Keluaran (11%)<br>Piutang Dagang (PT Alkes Gemilang)', pos: 'Dr.<br>Dr.<br>Cr.', amt: '250.000.000<br>27.500.000<br>277.500.000', desc: 'Mengeliminasi total penjualan fiktif masker N95 akhir tahun yang tidak memiliki fisik pengiriman dan disangkal debitur.' }
+    ];
+
+    let currentSampleIndex = 0;
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    function renderSampleList() {
+      const listEl = document.getElementById('sampleList');
+      listEl.innerHTML = '';
+      auditSamples.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = `sample-item ${index === currentSampleIndex ? 'active' : ''}`;
+        div.onclick = () => selectSample(index);
+        div.innerHTML = `
+          <div class="sample-header">
+            <span class="sample-ref">${item.id}</span>
+            <span class="badge ${item.badgeType}">${item.badge}</span>
+          </div>
+          <div class="sample-client">${item.client}</div>
+          <div class="sample-amount">${item.amount}</div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function selectSample(index) {
+      currentSampleIndex = index;
+      renderSampleList();
+      const s = auditSamples[index];
+
+      updateNode('nodeSO', 'tagSO', 'docSO', 'descSO', s.so);
+      updateNode('nodeBOL', 'tagBOL', 'docBOL', 'descBOL', s.bol);
+      updateNode('nodeSI', 'tagSI', 'docSI', 'descSI', s.si);
+      updateNode('nodeLedger', 'tagLedger', 'docLedger', 'descLedger', s.gl);
+
+      document.getElementById('resAsersi').innerText = s.asersi;
+      document.getElementById('resTOC').innerText = s.toc;
+      document.getElementById('resSTOT').innerText = s.stot;
+      document.getElementById('resKonfirmasi').innerText = s.konfirmasi;
+      document.getElementById('narrativeText').innerText = s.narrative;
+
+      const ajpBox = document.getElementById('ajpContainer');
+      if (!s.ajp) {
+        ajpBox.innerHTML = `
+          <div class="ajp-none">
+            ✔ TIDAK ADA USULAN JURNAL PENYESUAIAN SALDO (AJP NIHIL)
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; font-family: var(--sans-font);">
+              ${s.id === 'SI-9122' ? 'Pelanggaran pengendalian pagu kredit (TOC Exception) dicatat dalam Management Letter & evaluasi cadangan piutang.' : 'Transaksi valid sesuai prinsip akuntansi dan bukti audit.'}
+            </div>
+          </div>
+        `;
+      } else {
+        const rowsHtml = s.ajp.rows.map(r => `
+          <tr>
+            <td class="mono">${r.code}</td>
+            <td>${r.name}</td>
+            <td class="mono text-right">${r.dr}</td>
+            <td class="mono text-right">${r.cr}</td>
+          </tr>
+        `).join('');
+
+        ajpBox.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+            <span style="font-family: var(--mono-font); font-weight: 700; color: var(--accent-cyan); font-size: 0.85rem;">${s.ajp.code}</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">${s.ajp.memo}</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Akun Buku Besar</th>
+                <th class="text-right">Debet (Rp)</th>
+                <th class="text-right">Kredit (Rp)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function updateNode(nodeId, tagId, docId, descId, state) {
+      const el = document.getElementById(nodeId);
+      el.className = `pipeline-node ${state.status === 'pass' ? 'passed' : 'failed'}`;
+      document.getElementById(tagId).innerText = state.status === 'pass' ? 'PASS' : 'ANOMALI';
+      document.getElementById(docId).innerText = `Ref: ${state.ref}`;
+      document.getElementById(descId).innerText = state.desc;
+    }
+
+    function calculatePDR() {
+      const aar = parseFloat(document.getElementById('aarRange').value) / 100;
+      const ir = parseFloat(document.getElementById('irRange').value) / 100;
+      const cr = parseFloat(document.getElementById('crRange').value) / 100;
+
+      document.getElementById('aarVal').innerText = `${Math.round(aar * 100)}%`;
+      document.getElementById('irVal').innerText = `${Math.round(ir * 100)}%`;
+      document.getElementById('crVal').innerText = `${Math.round(cr * 100)}%`;
+
+      const pdr = (aar / (ir * cr)) * 100;
+      const pdrEl = document.getElementById('pdrVal');
+      const catEl = document.getElementById('pdrCategory');
+
+      pdrEl.innerText = `${pdr.toFixed(2)}%`;
+
+      if (pdr < 8) {
+        pdrEl.style.color = 'var(--accent-red)';
+        catEl.innerText = 'LEVEL: SANGAT RENDAH (Konfirmasi Positif 100% > Rp 100 Jt & Proof of Cash)';
+      } else if (pdr < 15) {
+        pdrEl.style.color = 'var(--accent-amber)';
+        catEl.innerText = 'LEVEL: RENDAH (Perluas Sampel Substantif Transaksi & Cutoff)';
+      } else {
+        pdrEl.style.color = 'var(--accent-green)';
+        catEl.innerText = 'LEVEL: MENENGAH (Pengujian Substantif Standar)';
+      }
+    }
+
+    function renderStaticTables() {
+      document.getElementById('matrixTableBody').innerHTML = matrixData.map(row => `
+        <tr>
+          <td>${row.asersi}</td>
+          <td>${row.kontrol}</td>
+          <td>${row.toc}</td>
+          <td>${row.stot}</td>
+          <td>${row.status}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('fullAjpBody').innerHTML = fullAjpData.map(row => `
+        <tr>
+          <td class="mono" style="font-weight:700; color:var(--accent-cyan);">${row.no}</td>
+          <td class="mono">${row.code}</td>
+          <td>${row.acc}</td>
+          <td class="mono">${row.pos}</td>
+          <td class="mono text-right">${row.amt}</td>
+          <td>${row.desc}</td>
+        </tr>
+      `).join('') + `
+        <tr style="background: rgba(0, 229, 255, 0.06); font-weight: 700;">
+          <td colspan="4" class="mono">TOTAL KESEIMBANGAN PENYESUAIAN (DEBET & KREDIT)</td>
+          <td class="mono text-right" style="color: var(--accent-green);">Rp 5.625.660.000</td>
+          <td>Total Keseimbangan AJP 01 s.d. AJP 05 (WPB-500)</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('aarRange').addEventListener('input', calculatePDR);
+    document.getElementById('irRange').addEventListener('input', calculatePDR);
+    document.getElementById('crRange').addEventListener('input', calculatePDR);
+
+    // Initialize
+    renderSampleList();
+    selectSample(0);
+    calculatePDR();
+    renderStaticTables();
+  </script>
+</body>
+</html>
